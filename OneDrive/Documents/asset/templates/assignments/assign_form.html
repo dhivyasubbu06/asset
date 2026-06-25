@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Assign Asset – SAMS{% endblock %}
+{% block page_title %}Assign Asset (Checkout){% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'assignments:list' %}" class="text-decoration-none text-dark hover-primary fw-600 d-inline-flex align-items-center" style="font-size: .85rem;">
+    <i class="bi bi-arrow-left me-1.5"></i>Back to Custody Ledger
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sams-card">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-person-plus me-2 text-primary"></i>New Custody Assignment</span>
+      </div>
+      <div class="p-4">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert" style="border-radius: 8px; font-size: .85rem;">
+            {% for error in form.non_field_errors %}
+              <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <div>{{ error }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_validate_disabled_token %}
+          {% csrf_token %}
+          
+          <div class="row g-3">
+            <!-- Asset Field -->
+            <div class="col-md-12">
+              <label for="{{ form.asset.id_for_label }}" class="form-label fw-700 text-dark mb-1" style="font-size: .82rem;">Select Available Asset <span class="text-danger">*</span></label>
+              {{ form.asset }}
+              {% if form.asset.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">{{ form.asset.errors.as_text }}</div>
+              {% endif %}
+              <div class="form-text mt-1 text-muted" style="font-size: .72rem;">Only assets currently marked as "Available" are displayed here.</div>
+            </div>
+
+            <!-- Employee Field -->
+            <div class="col-md-12">
+              <label for="{{ form.employee.id_for_label }}" class="form-label fw-700 text-dark mb-1" style="font-size: .82rem;">Assign To (Employee) <span class="text-danger">*</span></label>
+              {{ form.employee }}
+              {% if form.employee.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">{{ form.employee.errors.as_text }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Assigned Date Field -->
+            <div class="col-md-6">
+              <label for="{{ form.assigned_date.id_for_label }}" class="form-label fw-700 text-dark mb-1" style="font-size: .82rem;">Assigned Date <span class="text-danger">*</span></label>
+              {{ form.assigned_date }}
+              {% if form.assigned_date.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">{{ form.assigned_date.errors.as_text }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Due Date Field -->
+            <div class="col-md-6">
+              <label for="{{ form.due_date.id_for_label }}" class="form-label fw-700 text-dark mb-1" style="font-size: .82rem;">Expected Return Due Date</label>
+              {{ form.due_date }}
+              {% if form.due_date.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">{{ form.due_date.errors.as_text }}</div>
+              {% endif %}
+              <div class="form-text mt-1 text-muted" style="font-size: .72rem;">Leave blank for indefinite/permanent assignment.</div>
+            </div>
+
+            <!-- Remarks Field -->
+            <div class="col-md-12">
+              <label for="{{ form.remarks.id_for_label }}" class="form-label fw-700 text-dark mb-1" style="font-size: .82rem;">Remarks & Handover Notes</label>
+              {{ form.remarks }}
+              {% if form.remarks.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">{{ form.remarks.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-top d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4 fw-600" style="border-radius: 8px; font-size: .82rem;">
+              Assign Asset
+            </button>
+            <a href="{% url 'assignments:list' %}" class="btn btn-outline-dark px-4 fw-600" style="border-radius: 8px; font-size: .82rem;">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

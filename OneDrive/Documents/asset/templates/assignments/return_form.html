@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Return Asset – SAMS{% endblock %}
+{% block page_title %}Return Asset (Check-in){% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'assignments:detail' assignment.pk %}" class="text-decoration-none text-dark hover-primary fw-600 d-inline-flex align-items-center" style="font-size: .85rem;">
+    <i class="bi bi-arrow-left me-1.5"></i>Back to Custody Details
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="sams-card border-success">
+      <div class="sams-card-header bg-success text-white">
+        <span class="sams-card-title text-white"><i class="bi bi-arrow-left-right me-2"></i>Return Custody of Asset</span>
+      </div>
+      <div class="p-4">
+        <!-- Asset custody summary -->
+        <div class="p-3 bg-light mb-4" style="border-radius: 8px; border-left: 4px solid var(--sams-success); font-size: .85rem;">
+          <div class="row g-2">
+            <div class="col-6">
+              <span class="text-muted">Asset:</span> <strong class="d-block">{{ assignment.asset.asset_name }}</strong>
+              <span class="badge bg-secondary font-monospace" style="font-size: .7rem;">{{ assignment.asset.asset_code }}</span>
+            </div>
+            <div class="col-6">
+              <span class="text-muted">Assigned To:</span> <strong class="d-block">{{ assignment.employee.full_name }}</strong>
+              <span class="text-muted font-monospace" style="font-size: .7rem;">ID: {{ assignment.employee.employee_id }}</span>
+            </div>
+          </div>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_validate_disabled_token %}
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert" style="border-radius: 8px; font-size: .85rem;">
+              {% for error in form.non_field_errors %}
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                  <div>{{ error }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <!-- Return Date Field -->
+            <div class="col-md-12">
+              <label for="{{ form.return_date.id_for_label }}" class="form-label fw-700 text-dark mb-1" style="font-size: .82rem;">Return Date <span class="text-danger">*</span></label>
+              {{ form.return_date }}
+              {% if form.return_date.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">{{ form.return_date.errors.as_text }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Remarks Field -->
+            <div class="col-md-12">
+              <label for="{{ form.remarks.id_for_label }}" class="form-label fw-700 text-dark mb-1" style="font-size: .82rem;">Return Remarks & Condition Notes</label>
+              {{ form.remarks }}
+              {% if form.remarks.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">{{ form.remarks.errors.as_text }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-top d-flex gap-2">
+            <button type="submit" class="btn btn-success text-white px-4 fw-600" style="border-radius: 8px; font-size: .82rem;">
+              Process Return
+            </button>
+            <a href="{% url 'assignments:detail' assignment.pk %}" class="btn btn-outline-dark px-4 fw-600" style="border-radius: 8px; font-size: .82rem;">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

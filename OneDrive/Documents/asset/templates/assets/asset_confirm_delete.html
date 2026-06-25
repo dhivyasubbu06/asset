@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Delete Asset: {{ asset.asset_code }} – SAMS{% endblock %}
+{% block page_title %}Delete Asset{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb mb-0" style="font-size:.82rem;">
+    <li class="breadcrumb-item"><a href="{% url 'assets:list' %}" class="text-decoration-none" style="color: var(--sams-primary);">Asset Inventory</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'assets:detail' asset.pk %}" class="text-decoration-none" style="color: var(--sams-primary);">{{ asset.asset_code }}</a></li>
+    <li class="breadcrumb-item active">Delete</li>
+  </ol>
+</nav>
+
+<div class="sams-card" style="max-width: 600px; margin: 0 auto;">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-exclamation-triangle-fill me-2" style="color: #ef4444;"></i>Confirm Deletion</span>
+  </div>
+  <div class="sams-card-body text-center py-4">
+    <div class="mx-auto mb-3" style="width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(239, 68, 68, 0.1); color: #ef4444;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;">
+      <i class="bi bi-cpu-fill"></i>
+    </div>
+
+    <h5 class="fw-700 mb-2">{{ asset.asset_name }}</h5>
+    <p class="mb-1" style="font-size:.85rem; color: var(--sams-muted);">Code: <strong>{{ asset.asset_code }}</strong> &middot; S/N: {{ asset.serial_number }}</p>
+    <p class="mb-3" style="font-size:.82rem; color: var(--sams-muted);">Category: {{ asset.category.name }} &middot; Current Value: ${{ asset.current_value|floatformat:2 }}</p>
+
+    <div class="alert alert-warning mt-4 py-2 px-3 mx-auto" style="max-width:440px; font-size:.82rem; border-radius: 8px;">
+      <i class="bi bi-exclamation-triangle-fill me-1"></i>
+      This action will <strong>soft delete</strong> the asset, removing it from active lists while preserving historical custody references.
+    </div>
+
+    <form method="post" class="mt-3">
+      {% csrf_token %}
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+        <button type="submit" class="btn btn-danger btn-sm">
+          <i class="bi bi-trash me-1"></i> Yes, Soft Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

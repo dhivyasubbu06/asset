@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Asset Transfers – SAMS{% endblock %}
+{% block page_title %}Asset Transfers{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0 fw-800">Asset Transfers</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Track asset custody handovers between employees with full audit trail.
+    </p>
+  </div>
+  <a href="{% url 'transfers:initiate' %}" class="btn btn-primary btn-sm px-3 fw-600 d-inline-flex align-items-center" style="border-radius: 8px; font-size: .82rem;">
+    <i class="bi bi-arrow-left-right me-1"></i>Initiate Transfer
+  </a>
+</div>
+
+<!-- Search -->
+<div class="sams-card mb-4">
+  <form method="get" action="{% url 'transfers:list' %}" class="row g-3 align-items-center p-3">
+    <div class="col-md-8">
+      <div class="position-relative">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search by asset name, code, employee name or ID..."
+          class="form-control form-control-sm ps-4"
+          style="border-radius: 8px; font-size: .82rem; height: 38px;"/>
+        <i class="bi bi-search position-absolute" style="left: .7rem; top: 50%; transform: translateY(-50%);
+          color: var(--sams-muted); font-size: .8rem; pointer-events: none;"></i>
+      </div>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-dark btn-sm px-3 flex-grow-1" style="border-radius: 8px; height: 38px; font-size: .82rem;">
+        Search
+      </button>
+      <a href="{% url 'transfers:list' %}" class="btn btn-outline-secondary btn-sm px-3 d-flex align-items-center justify-content-center" style="border-radius: 8px; height: 38px; font-size: .82rem;">
+        Reset
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Transfer History Table -->
+<div class="sams-card">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-arrow-left-right me-2" style="color: var(--sams-primary);"></i>Transfer History</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="sams-table" id="transfersTable">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Transfer Date</th>
+          <th>Authorised By</th>
+          <th>Remarks</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for transfer in transfers %}
+        <tr>
+          <td>
+            <div class="fw-600" style="font-size: .85rem;">
+              <a href="{% url 'assets:detail' transfer.asset.id %}" class="text-decoration-none text-dark hover-primary fw-700">
+                {{ transfer.asset.asset_name }}
+              </a>
+            </div>
+            <div style="font-size: .72rem; color: var(--sams-muted); font-family: monospace;">{{ transfer.asset.asset_code }}</div>
+          </td>
+          <td>
+            <div class="fw-600" style="font-size: .83rem;">
+              <a href="{% url 'employees:detail' transfer.from_employee.id %}" class="text-decoration-none text-dark hover-primary fw-600">
+                {{ transfer.from_employee.full_name }}
+              </a>
+            </div>
+            <div style="font-size: .72rem; color: var(--sams-muted);">{{ transfer.from_employee.employee_id }}</div>
+          </td>
+          <td>
+            <div class="fw-600" style="font-size: .83rem;">
+              <a href="{% url 'employees:detail' transfer.to_employee.id %}" class="text-decoration-none text-dark hover-primary fw-600">
+                {{ transfer.to_employee.full_name }}
+              </a>
+            </div>
+            <div style="font-size: .72rem; color: var(--sams-muted);">{{ transfer.to_employee.employee_id }}</div>
+          </td>
+          <td style="font-size: .83rem; color: var(--sams-text);">{{ transfer.transfer_date|date:"M d, Y" }}</td>
+          <td style="font-size: .83rem; color: var(--sams-muted);">{{ transfer.transferred_by.first_name }} {{ transfer.transferred_by.last_name }}</td>
+          <td style="font-size: .8rem; color: var(--sams-muted); max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            {{ transfer.remarks|default:"—" }}
+          </td>
+          <td>
+            <a href="{% url 'transfers:detail' transfer.pk %}" class="btn btn-outline-dark btn-xs px-2" style="border-radius: 6px; font-size: .75rem; padding: 0.25rem 0.5rem;">
+              <i class="bi bi-eye"></i> View
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-5">
+            <div style="color: var(--sams-muted);">
+              <i class="bi bi-arrow-left-right" style="font-size: 2.5rem; display: block; margin-bottom: .75rem; opacity: .4;"></i>
+              No transfer records found.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <div class="d-flex justify-content-between align-items-center p-3 border-top">
+    <div style="font-size: .8rem; color: var(--sams-muted);">
+      Showing page {{ page_obj.number }} of {{ paginator.num_pages }}
+    </div>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?q={{ search_query }}&page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        {% for page_num in paginator.page_range %}
+          <li class="page-item {% if page_num == page_obj.number %}active{% endif %}"><a class="page-link" href="?q={{ search_query }}&page={{ page_num }}">{{ page_num }}</a></li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?q={{ search_query }}&page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

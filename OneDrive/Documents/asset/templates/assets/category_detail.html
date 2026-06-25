@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} – Asset Category – SAMS{% endblock %}
+{% block page_title %}Asset Category Details{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb & Actions -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0" style="font-size:.82rem;">
+      <li class="breadcrumb-item"><a href="{% url 'assets:category_list' %}" class="text-decoration-none" style="color: var(--sams-primary);">Asset Categories</a></li>
+      <li class="breadcrumb-item active">{{ category.name }}</li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="{% url 'assets:category_edit' category.pk %}" class="btn btn-primary-sams btn-sm">
+      <i class="bi bi-pencil me-1"></i> Edit
+    </a>
+    <a href="{% url 'assets:category_delete' category.pk %}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-trash me-1"></i> Delete
+    </a>
+  </div>
+</div>
+
+<!-- Category Overview -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="sams-card h-100">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-tag-fill me-2" style="color: var(--sams-primary);"></i>{{ category.name }} Overview</span>
+      </div>
+      <div class="sams-card-body py-4">
+        <h6 class="fw-700 text-muted mb-2" style="font-size:.78rem; text-transform:uppercase;">Description</h6>
+        <p class="mb-0" style="font-size:.85rem; line-height: 1.6; color: var(--sams-body-text);">
+          {{ category.description|default:"No description provided for this category class." }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sams-card h-100">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-graph-down me-2" style="color: var(--sams-primary);"></i>Depreciation Rules</span>
+      </div>
+      <div class="sams-card-body">
+        <table class="table table-borderless mb-0" style="font-size:.85rem;">
+          <tr>
+            <td class="text-muted" style="padding: .4rem 0;">Annual Depreciation Rate</td>
+            <td class="fw-700 text-end" style="color: var(--sams-primary); padding: .4rem 0;">{{ category.depreciation_rate_annual }}%</td>
+          </tr>
+          <tr>
+            <td class="text-muted" style="padding: .4rem 0;">Standard Useful Life</td>
+            <td class="fw-700 text-end" style="padding: .4rem 0;">{{ category.useful_life_years }} year{{ category.useful_life_years|pluralize }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted" style="padding: .4rem 0;">Depreciation Method</td>
+            <td class="fw-600 text-end" style="padding: .4rem 0;">Straight-Line</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assets In Category -->
+<div class="sams-card">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-cpu-fill me-2" style="color: var(--sams-primary);"></i>Assets in this Category</span>
+    <span style="font-size:.78rem; color:var(--sams-muted); font-weight:600;">
+      {{ assets.count }} item{{ assets.count|pluralize }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="sams-table">
+      <thead>
+        <tr>
+          <th>Serial Number</th>
+          <th>Asset Name</th>
+          <th>Purchase Price</th>
+          <th>Current Value</th>
+          <th>Branch Location</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for asset in assets %}
+        <tr>
+          <td class="fw-600" style="font-size: .83rem; font-family: monospace;">{{ asset.serial_number }}</td>
+          <td>
+            <div class="fw-600" style="font-size: .85rem;">{{ asset.name }}</div>
+            {% if asset.model_number %}
+              <div style="font-size: .72rem; color: var(--sams-muted);">Model: {{ asset.model_number }}</div>
+            {% endif %}
+          </td>
+          <td style="font-size: .83rem;">${{ asset.purchase_price|floatformat:2 }}</td>
+          <td style="font-size: .83rem; font-weight: 600; color: var(--sams-primary);">${{ asset.current_value|floatformat:2 }}</td>
+          <td style="font-size: .83rem; color: var(--sams-muted);">{{ asset.branch.name }}</td>
+          <td>
+            {% if asset.status == 'purchased' %}
+              <span class="badge bg-primary px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Purchased</span>
+            {% elif asset.status == 'active' %}
+              <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Active</span>
+            {% elif asset.status == 'maintenance' %}
+              <span class="badge bg-warning text-dark px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Maintenance</span>
+            {% else %}
+              <span class="badge bg-secondary px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Disposed</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex justify-content-end">
+              <a href="{% url 'assets:detail' asset.pk %}"
+                 class="btn btn-sm" title="View Details"
+                 style="background: rgba(79,70,229,.1); color: var(--sams-primary); border-radius: 8px;
+                   width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+                   border: none; transition: .2s;"
+                 onmouseover="this.style.background='var(--sams-primary)';this.style.color='white'"
+                 onmouseout="this.style.background='rgba(79,70,229,.1)';this.style.color='var(--sams-primary)'">
+                <i class="bi bi-eye-fill" style="font-size: .8rem;"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-5">
+            <div style="color: var(--sams-muted);">
+              <i class="bi bi-cpu" style="font-size: 2.5rem; display: block; margin-bottom: .75rem; opacity: .4;"></i>
+              No assets registered in this category yet.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

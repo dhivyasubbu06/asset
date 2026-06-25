@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Create User – SAMS{% endblock %}
+{% block page_title %}Create User{% endblock %}
+
+{% block content %}
+<!-- Back button and Header -->
+<div class="mb-4">
+  <a href="{% url 'accounts:user_management' %}" class="text-decoration-none text-muted" style="font-size: .85rem; font-weight: 600;">
+    <i class="bi bi-arrow-left me-2"></i>Back to Users
+  </a>
+  <h4 class="mb-0 mt-2 fw-800">Add New Account</h4>
+  <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+    Register a new user in SAMS and assign system permissions.
+  </p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8 col-xl-6">
+    <div class="sams-card">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-person-plus-fill me-2" style="color: var(--sams-primary);"></i>Account Details</span>
+      </div>
+      
+      <div class="sams-card-body p-4">
+        <form method="post" novalidate class="needs-validation">
+          {% csrf_token %}
+          
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert" style="border-radius: 10px; font-size: .85rem;">
+              {% for error in form.non_field_errors %}
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                  <span>{{ error }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <!-- First Name -->
+            <div class="col-md-6">
+              <label for="{{ form.first_name.id_for_label }}" class="form-label" style="font-size: .8rem; font-weight: 600; color: var(--sams-text);">
+                {{ form.first_name.label }}
+              </label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">
+                  {{ form.first_name.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Last Name -->
+            <div class="col-md-6">
+              <label for="{{ form.last_name.id_for_label }}" class="form-label" style="font-size: .8rem; font-weight: 600; color: var(--sams-text);">
+                {{ form.last_name.label }}
+              </label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">
+                  {{ form.last_name.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Email Address -->
+            <div class="col-12">
+              <label for="{{ form.email.id_for_label }}" class="form-label" style="font-size: .8rem; font-weight: 600; color: var(--sams-text);">
+                {{ form.email.label }}
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0" style="border-radius: 8px 0 0 8px; color: var(--sams-muted);">
+                  <i class="bi bi-envelope-fill"></i>
+                </span>
+                {{ form.email }}
+              </div>
+              {% if form.email.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">
+                  {{ form.email.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- System Role -->
+            <div class="col-12">
+              <label for="{{ form.role.id_for_label }}" class="form-label" style="font-size: .8rem; font-weight: 600; color: var(--sams-text);">
+                {{ form.role.label }}
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-end-0" style="border-radius: 8px 0 0 8px; color: var(--sams-muted);">
+                  <i class="bi bi-shield-fill-check"></i>
+                </span>
+                {{ form.role }}
+              </div>
+              {% if form.role.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">
+                  {{ form.role.errors.0 }}
+                </div>
+              {% endif %}
+              <div class="form-text mt-1" style="font-size: .7rem; color: var(--sams-muted);">
+                Defines the access control level for this user in SAMS.
+              </div>
+            </div>
+
+            <!-- Password 1 -->
+            <div class="col-md-6">
+              <label for="{{ form.password1.id_for_label }}" class="form-label" style="font-size: .8rem; font-weight: 600; color: var(--sams-text);">
+                {{ form.password1.label }}
+              </label>
+              <div class="input-group position-relative">
+                {{ form.password1 }}
+                <button type="button" class="btn border border-start-0 px-3 eye-toggle" style="border-radius: 0 8px 8px 0; color: var(--sams-muted); border-color: #dee2e6!important;" onclick="togglePassword(this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if form.password1.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">
+                  {{ form.password1.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Password 2 -->
+            <div class="col-md-6">
+              <label for="{{ form.password2.id_for_label }}" class="form-label" style="font-size: .8rem; font-weight: 600; color: var(--sams-text);">
+                {{ form.password2.label }}
+              </label>
+              <div class="input-group position-relative">
+                {{ form.password2 }}
+                <button type="button" class="btn border border-start-0 px-3 eye-toggle" style="border-radius: 0 8px 8px 0; color: var(--sams-muted); border-color: #dee2e6!important;" onclick="togglePassword(this)">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              {% if form.password2.errors %}
+                <div class="text-danger mt-1" style="font-size: .75rem;">
+                  {{ form.password2.errors.0 }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Submit section -->
+          <div class="mt-4 pt-3 border-top d-flex gap-2">
+            <button type="submit" class="btn px-4" style="
+              background: linear-gradient(135deg, var(--sams-primary), var(--sams-primary-dark));
+              border: none; color: white; font-weight: 600; border-radius: 10px;
+              box-shadow: 0 4px 12px rgba(79,70,229,.3); transition: .2s;"
+              onmouseover="this.style.transform='translateY(-1px)'"
+              onmouseout="this.style.transform='translateY(0)'">
+              <i class="bi bi-person-check-fill me-2"></i>Create User
+            </button>
+            <a href="{% url 'accounts:user_management' %}" class="btn border" style="
+              border-radius: 10px; font-weight: 600; border-color: #dee2e6!important; color: var(--sams-text);">
+              Cancel
+            </a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function togglePassword(button) {
+    const input = button.previousElementSibling;
+    const icon = button.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('bi-eye');
+      icon.classList.add('bi-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('bi-eye-slash');
+      icon.classList.add('bi-eye');
+    }
+  }
+</script>
+{% endblock %}

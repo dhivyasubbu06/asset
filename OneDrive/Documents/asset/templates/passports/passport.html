@@ -1,0 +1,758 @@
+{% extends "base.html" %}
+{% block title %}{{ asset.asset_code }} – Digital Passport – SAMS{% endblock %}
+{% block page_title %}Asset Digital Passport{% endblock %}
+
+{% block extra_css %}
+<style>
+  .timeline-container {
+    position: relative;
+    padding-left: 2rem;
+  }
+  .timeline-container::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 9px;
+    width: 2px;
+    background: var(--sams-border);
+  }
+  .timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+  }
+  .timeline-icon-box {
+    position: absolute;
+    left: -2rem;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--sams-surface);
+    border: 2px solid var(--sams-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .timeline-item:hover .timeline-icon-box {
+    border-color: var(--sams-primary);
+  }
+  .timeline-badge {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .metric-card {
+    border-radius: var(--radius-lg);
+    border: none;
+    box-shadow: var(--shadow-sm);
+    background: var(--sams-surface);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .nav-tabs-custom {
+    border-bottom: 2px solid var(--sams-border);
+  }
+  .nav-tabs-custom .nav-link {
+    border: none;
+    color: var(--sams-muted);
+    font-weight: 600;
+    padding: 0.8rem 1.2rem;
+    position: relative;
+    background: transparent;
+    transition: color var(--transition-fast);
+  }
+  .nav-tabs-custom .nav-link.active {
+    color: var(--sams-primary);
+    background: transparent;
+  }
+  .nav-tabs-custom .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: transparent;
+    transition: background var(--transition-fast);
+  }
+  .nav-tabs-custom .nav-link.active::after {
+    background: var(--sams-primary);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs & Explorer link -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0" style="font-size:.82rem;">
+      <li class="breadcrumb-item"><a href="{% url 'passports:registry' %}" class="text-decoration-none" style="color: var(--sams-primary);">Passports Registry</a></li>
+      <li class="breadcrumb-item active">{{ asset.asset_code }}</li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="{% url 'assets:detail' asset.pk %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-box-seam me-1"></i> Core Asset Details
+    </a>
+  </div>
+</div>
+
+<!-- Header Identity Card -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: var(--radius-lg); background: var(--sams-surface);">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <!-- Icon Box -->
+      <div style="width: 60px; height: 60px; border-radius: 12px;
+                  background: rgba(79,70,229,.1); color: var(--sams-primary);
+                  display: flex; align-items: center; justify-content: center;
+                  font-size: 1.8rem;">
+        <i class="bi bi-file-earmark-person-fill"></i>
+      </div>
+      <div>
+        <h4 class="fw-800 text-dark mb-1">{{ asset.asset_name }}</h4>
+        <div class="d-flex align-items-center gap-2 flex-wrap" style="font-size: .8rem;">
+          <span class="badge bg-light text-dark border font-monospace">{{ asset.asset_code }}</span>
+          <span class="text-muted">|</span>
+          <span class="text-muted">Serial: <span class="fw-600 text-dark">{{ asset.serial_number }}</span></span>
+          <span class="text-muted">|</span>
+          <span class="text-muted">Category: <span class="fw-600 text-dark">{{ asset.category.name }}</span></span>
+          <span class="text-muted">|</span>
+          <span class="text-muted">Location: <span class="fw-600 text-dark">{{ asset.location.name }}</span></span>
+        </div>
+      </div>
+      
+      <!-- Status Badge -->
+      <div class="ms-md-auto">
+        {% if asset.status == 'Available' %}
+          <span class="badge bg-success px-3 py-2" style="border-radius: 6px; font-size: .8rem;">Available</span>
+        {% elif asset.status == 'Assigned' %}
+          <span class="badge bg-primary px-3 py-2" style="border-radius: 6px; font-size: .8rem;">Assigned</span>
+        {% elif asset.status == 'Maintenance' %}
+          <span class="badge bg-warning text-dark px-3 py-2" style="border-radius: 6px; font-size: .8rem;">Maintenance</span>
+        {% elif asset.status == 'Lost' %}
+          <span class="badge bg-danger px-3 py-2" style="border-radius: 6px; font-size: .8rem;">Lost</span>
+        {% elif asset.status == 'Retired' %}
+          <span class="badge bg-dark px-3 py-2" style="border-radius: 6px; font-size: .8rem;">Retired</span>
+        {% else %}
+          <span class="badge bg-secondary px-3 py-2" style="border-radius: 6px; font-size: .8rem;">Disposed</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Passport Core Dashboard Row -->
+<div class="row g-4 mb-4">
+  <!-- Dynamic Health Score Widget -->
+  <div class="col-lg-4 col-md-6">
+    <div class="card metric-card h-100">
+      <div class="card-body p-4 text-center d-flex flex-column align-items-center justify-content-center">
+        <h6 class="fw-700 text-muted mb-3" style="font-size: .8rem; text-transform: uppercase;">Diagnostic Health Score</h6>
+        
+        <!-- SVG Radial Ring -->
+        <div class="position-relative d-inline-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px;">
+          <svg class="w-100 h-100" viewBox="0 0 36 36">
+            <path stroke="rgba(0,0,0,0.06)" stroke-width="3.2" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path stroke="{% if health.color_class == 'success' %}#10b981{% elif health.color_class == 'primary' %}#4f46e5{% elif health.color_class == 'warning' %}#f59e0b{% elif health.color_class == 'danger' %}#ef4444{% else %}#1f2937{% endif %}" 
+                  stroke-width="3.2" stroke-dasharray="{{ health.score }}, 100" stroke-linecap="round" fill="none" 
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+
+          </svg>
+          <div class="position-absolute text-center">
+            <span class="d-block fw-800" style="font-size: 1.9rem; line-height: 1; color: var(--sams-text);">{{ health.score }}</span>
+            <span class="text-uppercase fw-700 text-muted" style="font-size: 0.6rem; letter-spacing: 0.05em;">Score</span>
+          </div>
+        </div>
+
+        <span class="badge bg-{{ health.color_class }}-subtle text-{{ health.color_class }} px-3 py-1.5 fw-700" style="font-size: .85rem; border-radius: 6px;">
+          Rating: {{ health.rating }}
+        </span>
+
+        <!-- Trigger Points Breakdowns Modal Link -->
+        <button class="btn btn-link btn-sm text-decoration-none mt-3 fw-600" data-bs-toggle="modal" data-bs-target="#healthAuditModal" style="font-size: .75rem;">
+          <i class="bi bi-info-circle me-1"></i> View Deductions Breakdown
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utilization Duty Cycle Widget -->
+  <div class="col-lg-4 col-md-6">
+    <div class="card metric-card h-100">
+      <div class="card-body p-4 d-flex flex-column justify-content-between">
+        <div>
+          <h6 class="fw-700 text-muted mb-3 text-center text-md-start" style="font-size: .8rem; text-transform: uppercase;">Duty Cycle Utilization</h6>
+          <div class="text-center py-2">
+            <h2 class="fw-800 text-dark mb-1" style="font-size: 2.2rem;">{{ utilization.rate }}%</h2>
+            <span class="role-badge {{ utilization.badge_class }} mb-3" style="font-size: .72rem; font-weight: 700;">
+              {{ utilization.status }}
+            </span>
+          </div>
+        </div>
+        
+        <div>
+          <div class="progress mb-2" style="height: 8px; border-radius: 99px; background: rgba(0,0,0,0.06);">
+            <div class="progress-bar {% if utilization.rate > 85 %}bg-danger{% elif utilization.rate >= 30 %}bg-success{% else %}bg-warning{% endif %}" 
+                 role="progressbar" style="width: {{ utilization.rate }}%; border-radius: 99px;" 
+                 aria-valuenow="{{ utilization.rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size: .72rem; color: var(--sams-muted);">
+            <span>Idle Available</span>
+            <span>Uptime Assigned</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Purchase & Valuation Widget -->
+  <div class="col-lg-4 col-md-12">
+    <div class="card metric-card h-100">
+      <div class="card-body p-4 d-flex flex-column justify-content-between">
+        <div>
+          <h6 class="fw-700 text-muted mb-3" style="font-size: .8rem; text-transform: uppercase;">Valuation & Lifespan</h6>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <span class="text-muted d-block" style="font-size: .7rem; text-transform: uppercase;">Current Value</span>
+              <span class="fw-800 text-primary" style="font-size: 1.4rem;">${{ asset.current_value|floatformat:2 }}</span>
+            </div>
+            <div class="col-6 border-start ps-3">
+              <span class="text-muted d-block" style="font-size: .7rem; text-transform: uppercase;">Purchase Cost</span>
+              <span class="fw-700 text-dark" style="font-size: 1.25rem;">${{ asset.purchase_cost|floatformat:2 }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="border-top pt-3">
+          <div class="d-flex justify-content-between mb-1" style="font-size: .78rem;">
+            <span class="text-muted">Purchase Date:</span>
+            <span class="fw-600 text-dark">{{ asset.purchase_date|date:"M d, Y" }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1" style="font-size: .78rem;">
+            <span class="text-muted">Useful Life Span:</span>
+            <span class="fw-600 text-dark">{{ asset.category.useful_life_years }} Years</span>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size: .78rem;">
+            <span class="text-muted">Remaining Life:</span>
+            <span class="fw-600 text-dark">{{ remaining_years }} Years</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Owners & Vendors Row -->
+<div class="row g-4 mb-4">
+  <!-- Current Owner Card -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100" style="border-radius: var(--radius-lg); background: var(--sams-surface);">
+      <div class="card-header border-bottom py-3 d-flex align-items-center justify-content-between" style="background: transparent;">
+        <span class="fw-700 text-dark"><i class="bi bi-person-fill me-2 text-primary"></i>Current Custodian</span>
+      </div>
+      <div class="card-body p-4">
+        {% if current_owner %}
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <!-- Initials Box -->
+            <div style="width: 50px; height: 50px; border-radius: 50%;
+                        background: linear-gradient(135deg, var(--sams-primary), var(--sams-accent));
+                        color: white; display: flex; align-items: center; justify-content: center;
+                        font-weight: 700; font-size: 1.1rem;">
+              {{ current_owner.first_name|first|upper }}{{ current_owner.last_name|first|upper }}
+            </div>
+            <div>
+              <h6 class="fw-700 text-dark mb-0">{{ current_owner.full_name }}</h6>
+              <div style="font-size: .75rem; color: var(--sams-muted);">Staff ID: {{ current_owner.employee_id }}</div>
+            </div>
+          </div>
+          <div class="border-top pt-3">
+            <div class="row g-2" style="font-size: .8rem;">
+              <div class="col-md-6">
+                <span class="text-muted">Branch / Dept:</span>
+                <p class="mb-0 fw-600 text-dark">{{ current_owner.branch.name }} / {{ current_owner.department.name }}</p>
+              </div>
+              <div class="col-md-6">
+                <span class="text-muted">Email Contact:</span>
+                <p class="mb-0 fw-600 text-dark">{{ current_owner.email|default:"No email registered" }}</p>
+              </div>
+              <div class="col-md-6 mt-2">
+                <span class="text-muted">Assigned Date:</span>
+                <p class="mb-0 fw-600 text-dark">{{ current_assignment.assigned_date|date:"M d, Y" }}</p>
+              </div>
+              <div class="col-md-6 mt-2">
+                <span class="text-muted">Return Due Date:</span>
+                <p class="mb-0 fw-600 text-dark">
+                  {% if current_assignment.due_date %}
+                    {{ current_assignment.due_date|date:"M d, Y" }}
+                    {% if current_assignment.status == 'overdue' %}
+                      <span class="badge bg-danger ms-1">Overdue</span>
+                    {% endif %}
+                  {% else %}
+                    No Due Date
+                  {% endif %}
+                </p>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-person-slash text-muted" style="font-size: 2.2rem; opacity: .4;"></i>
+            <h6 class="fw-700 text-dark mt-2 mb-1">Unassigned</h6>
+            <p class="text-muted mb-3" style="font-size: .75rem;">This asset is currently in inventory and ready to check out.</p>
+            <a href="{% url 'assignments:assign' %}?asset_id={{ asset.id }}" class="btn btn-primary-sams btn-sm py-1.5 px-3">
+              <i class="bi bi-plus-lg me-1"></i> Check Out Asset
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor & SLA Card -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100" style="border-radius: var(--radius-lg); background: var(--sams-surface);">
+      <div class="card-header border-bottom py-3 d-flex align-items-center justify-content-between" style="background: transparent;">
+        <span class="fw-700 text-dark"><i class="bi bi-building-fill me-2 text-info"></i>Vendor Support & SLA</span>
+        <button class="btn btn-outline-primary btn-sm border-0 fw-600" data-bs-toggle="modal" data-bs-target="#vendorModal" style="font-size: .72rem;">
+          <i class="bi bi-pencil me-1"></i> Edit Credentials
+        </button>
+      </div>
+      <div class="card-body p-4">
+        {% if vendor_info %}
+          <div class="row g-3" style="font-size: .8rem;">
+            <div class="col-md-6">
+              <span class="text-muted d-block">Vendor Name</span>
+              <span class="fw-700 text-dark" style="font-size: .9rem;">{{ vendor_info.vendor_name }}</span>
+            </div>
+            <div class="col-md-6">
+              <span class="text-muted d-block">Support Contact Person</span>
+              <span class="fw-600 text-dark">{{ vendor_info.contact_name|default:"—" }}</span>
+            </div>
+            <div class="col-md-6">
+              <span class="text-muted d-block">SLA Level</span>
+              <span class="fw-600 text-dark">{{ vendor_info.support_sla|default:"Standard Warranty Support" }}</span>
+            </div>
+            <div class="col-md-6">
+              <span class="text-muted d-block">Support Phone</span>
+              <span class="fw-600 text-dark">{{ vendor_info.contact_phone|default:"—" }}</span>
+            </div>
+            <div class="col-md-6">
+              <span class="text-muted d-block">Support Email</span>
+              <span class="fw-600 text-dark">
+                {% if vendor_info.contact_email %}
+                  <a href="mailto:{{ vendor_info.contact_email }}" class="text-decoration-none">{{ vendor_info.contact_email }}</a>
+                {% else %}
+                  —
+                {% endif %}
+              </span>
+            </div>
+            <div class="col-md-6">
+              <span class="text-muted d-block">Support Portal</span>
+              <span class="fw-600 text-dark">
+                {% if vendor_info.support_website %}
+                  <a href="{{ vendor_info.support_website }}" target="_blank" class="text-decoration-none">
+                    Visit Support Site <i class="bi bi-box-arrow-up-right" style="font-size: 0.7rem;"></i>
+                  </a>
+                {% else %}
+                  —
+                {% endif %}
+              </span>
+            </div>
+            {% if vendor_info.notes %}
+              <div class="col-12 border-top pt-2">
+                <span class="text-muted d-block">Contract Notes</span>
+                <p class="mb-0 text-secondary" style="font-size: .75rem; white-space: pre-wrap;">{{ vendor_info.notes }}</p>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-shield-slash text-muted" style="font-size: 2.2rem; opacity: .4;"></i>
+            <h6 class="fw-700 text-dark mt-2 mb-1">No Vendor Data</h6>
+            <p class="text-muted mb-3" style="max-width: 320px; font-size: .75rem; margin: 0 auto;">
+              No detailed support contacts or SLAs are stored for this asset. Link vendor details to track contracts.
+            </p>
+            <button class="btn btn-outline-primary btn-sm py-1.5 px-3 fw-600" data-bs-toggle="modal" data-bs-target="#vendorModal">
+              <i class="bi bi-plus-lg me-1"></i> Register Vendor SLA
+            </button>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Documents Repository Module -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: var(--radius-lg); background: var(--sams-surface);">
+  <div class="card-header border-bottom py-3 d-flex align-items-center justify-content-between" style="background: transparent;">
+    <span class="fw-700 text-dark"><i class="bi bi-file-earmark-lock-fill me-2 text-dark"></i>Documents & Attachments Repository</span>
+    <button class="btn btn-primary-sams btn-sm py-1 px-3" data-bs-toggle="modal" data-bs-target="#uploadDocModal">
+      <i class="bi bi-file-earmark-arrow-up me-1"></i> Attach Document
+    </button>
+  </div>
+  <div class="card-body p-0">
+    {% if documents %}
+      <div class="table-responsive">
+        <table class="sams-table mb-0">
+          <thead>
+            <tr>
+              <th>Document Name</th>
+              <th>Type</th>
+              <th>Uploaded By</th>
+              <th>Date Attached</th>
+              <th>Description</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in documents %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 1.15rem;"></i>
+                    <span class="fw-700 text-dark">{{ doc.name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">{{ doc.get_document_type_display }}</span>
+                </td>
+                <td>
+                  <span style="font-size: .8rem;">{{ doc.uploaded_by.full_name|default:"System" }}</span>
+                </td>
+                <td>
+                  <span class="text-muted" style="font-size: .8rem;">{{ doc.uploaded_at|date:"M d, Y · H:i" }}</span>
+                </td>
+                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <span class="text-secondary" style="font-size: .8rem;">{{ doc.description|default:"—" }}</span>
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-2">
+                    <a href="{{ doc.file.url }}" download class="btn btn-outline-secondary btn-sm py-1 border-0" title="Download">
+                      <i class="bi bi-download"></i>
+                    </a>
+                    <form method="post" action="{% url 'passports:delete_document' asset.id doc.id %}" onsubmit="return confirm('Are you sure you want to delete this document?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline-danger btn-sm py-1 border-0" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4">
+        <p class="text-muted mb-0" style="font-size: .82rem;">No uploaded documents linked to this asset passport.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Tabs Segment for History Lists & Chronological Timeline -->
+<div class="card border-0 shadow-sm" style="border-radius: var(--radius-lg); background: var(--sams-surface); overflow: hidden;">
+  <div class="card-header border-bottom p-0" style="background: transparent;">
+    <nav class="nav nav-tabs nav-tabs-custom px-3" id="passport-tabs" role="tablist">
+      <button class="nav-link active" id="tab-timeline" data-bs-toggle="tab" data-bs-target="#content-timeline" type="button" role="tab">
+        <i class="bi bi-clock-history me-1"></i> Lifecycle Timeline
+      </button>
+      <button class="nav-link" id="tab-custody" data-bs-toggle="tab" data-bs-target="#content-custody" type="button" role="tab">
+        <i class="bi bi-person-lines-fill me-1"></i> Custody History ({{ assignments.count }})
+      </button>
+      <button class="nav-link" id="tab-transfers" data-bs-toggle="tab" data-bs-target="#content-transfers" type="button" role="tab">
+        <i class="bi bi-arrow-left-right me-1"></i> Direct Transfers ({{ transfers.count }})
+      </button>
+      <button class="nav-link" id="tab-repairs" data-bs-toggle="tab" data-bs-target="#content-repairs" type="button" role="tab">
+        <i class="bi bi-wrench-adjustable me-1"></i> Repair Tickets ({{ maintenance_tickets.count }})
+      </button>
+    </nav>
+  </div>
+  <div class="card-body p-4">
+    <div class="tab-content" id="passport-tab-contents">
+      <!-- 1. Lifecycle Timeline -->
+      <div class="tab-pane fade show active" id="content-timeline" role="tabpanel">
+        <div class="timeline-container">
+          {% for event in timeline %}
+            <div class="timeline-item">
+              <div class="timeline-icon-box">
+                <i class="bi {{ event.icon }} text-primary" style="font-size: .65rem;"></i>
+              </div>
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="fw-700 text-dark" style="font-size: .88rem;">{{ event.title }}</span>
+                <span class="text-muted" style="font-size: .75rem;">{{ event.date|date:"M d, Y" }}</span>
+              </div>
+              <p class="text-secondary mb-1" style="font-size: .82rem;">{{ event.description }}</p>
+              <div class="d-flex align-items-center gap-2">
+                <span class="timeline-badge bg-light text-dark border">By: {{ event.actor }}</span>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-muted text-center mb-0">No timeline events compiled.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- 2. Custody History -->
+      <div class="tab-pane fade" id="content-custody" role="tabpanel">
+        {% if assignments %}
+          <div class="table-responsive">
+            <table class="sams-table">
+              <thead>
+                <tr>
+                  <th>Custodian</th>
+                  <th>Staff ID</th>
+                  <th>Assigned Date</th>
+                  <th>Return Date</th>
+                  <th>Status</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for asm in assignments %}
+                  <tr>
+                    <td><span class="fw-700 text-dark">{{ asm.employee.full_name }}</span></td>
+                    <td><span class="font-monospace text-muted">{{ asm.employee.employee_id }}</span></td>
+                    <td>{{ asm.assigned_date|date:"M d, Y" }}</td>
+                    <td>{{ asm.return_date|date:"M d, Y"|default:"—" }}</td>
+                    <td>
+                      {% if asm.status == 'active' %}
+                        <span class="badge bg-primary">Active</span>
+                      {% elif asm.status == 'overdue' %}
+                        <span class="badge bg-danger">Overdue</span>
+                      {% else %}
+                        <span class="badge bg-secondary">Returned</span>
+                      {% endif %}
+                    </td>
+                    <td><span style="font-size: .78rem;">{{ asm.remarks|default:"—" }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted text-center py-3 mb-0">No assignment custody records found.</p>
+        {% endif %}
+      </div>
+
+      <!-- 3. Direct Transfers -->
+      <div class="tab-pane fade" id="content-transfers" role="tabpanel">
+        {% if transfers %}
+          <div class="table-responsive">
+            <table class="sams-table">
+              <thead>
+                <tr>
+                  <th>From Custodian</th>
+                  <th>To Custodian</th>
+                  <th>Authorized By</th>
+                  <th>Transfer Date</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for trf in transfers %}
+                  <tr>
+                    <td><span class="fw-700 text-dark">{{ trf.from_employee.full_name }}</span></td>
+                    <td><span class="fw-700 text-dark">{{ trf.to_employee.full_name }}</span></td>
+                    <td>{{ trf.transferred_by.full_name|default:"System" }}</td>
+                    <td>{{ trf.transfer_date|date:"M d, Y" }}</td>
+                    <td><span style="font-size: .78rem;">{{ trf.remarks|default:"—" }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted text-center py-3 mb-0">No Direct custody transfers recorded.</p>
+        {% endif %}
+      </div>
+
+      <!-- 4. Repair Tickets -->
+      <div class="tab-pane fade" id="content-repairs" role="tabpanel">
+        {% if maintenance_tickets %}
+          <div class="table-responsive">
+            <table class="sams-table">
+              <thead>
+                <tr>
+                  <th>Ticket Code</th>
+                  <th>Priority</th>
+                  <th>Reported Issue</th>
+                  <th>Status</th>
+                  <th>Technician</th>
+                  <th>Created Date</th>
+                  <th>Resolved Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for tkt in maintenance_tickets %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'maintenance:detail' tkt.id %}" class="fw-700 font-monospace text-decoration-none">
+                        {{ tkt.ticket_number }}
+                      </a>
+                    </td>
+                    <td>
+                      <span class="badge {% if tkt.priority == 'Critical' %}bg-danger{% elif tkt.priority == 'High' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                        {{ tkt.priority }}
+                      </span>
+                    </td>
+                    <td><span style="font-size: .8rem;">{{ tkt.issue_description }}</span></td>
+                    <td>
+                      <span class="badge {% if tkt.status == 'Resolved' or tkt.status == 'Closed' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                        {{ tkt.status }}
+                      </span>
+                    </td>
+                    <td>{{ tkt.technician.full_name|default:"—" }}</td>
+                    <td>{{ tkt.created_at|date:"M d, Y" }}</td>
+                    <td>{{ tkt.resolved_at|date:"M d, Y"|default:"—" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted text-center py-3 mb-0">No maintenance repair records found.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- 1. Health Audit Breakdown Modal -->
+<div class="modal fade" id="healthAuditModal" tabindex="-1" aria-labelledby="healthAuditLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
+      <div class="modal-header border-bottom py-3">
+        <h5 class="modal-title fw-700 text-dark" id="healthAuditLabel">Health Score Diagnostic Breakdown</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="text-center mb-3">
+          <h2 class="fw-800 text-{{ health.color_class }} mb-0">{{ health.score }}/100</h2>
+          <span class="badge bg-{{ health.color_class }}-subtle text-{{ health.color_class }} px-3 py-1 font-weight-700 mt-2">
+            Status: {{ health.rating }}
+          </span>
+        </div>
+        
+        <p class="text-muted mb-3" style="font-size: .78rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em;">Scoring Factors & Deductions</p>
+        <div class="list-group list-group-flush border rounded-3 overflow-hidden">
+          {% for f in health.factors %}
+            <div class="list-group-item d-flex align-items-center justify-content-between py-2.5 px-3" style="font-size: .8rem;">
+              <span class="text-dark"><i class="bi {% if f.impact < 0 %}bi-dash-circle-fill text-danger{% else %}bi-check-circle-fill text-success{% endif %} me-2"></i>{{ f.label }}</span>
+              <span class="fw-700 {% if f.impact < 0 %}text-danger{% else %}text-success{% endif %}">
+                {% if f.impact > 0 %}+{% endif %}{{ f.impact }} pts
+              </span>
+            </div>
+          {% empty %}
+            <div class="list-group-item text-center py-3 text-muted" style="font-size: .8rem;">
+              No factors impacting health score. Base score is 100%.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Edit Vendor Modal -->
+<div class="modal fade" id="vendorModal" tabindex="-1" aria-labelledby="vendorLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
+      <form method="post" action="{% url 'passports:update_vendor' asset.id %}">
+        {% csrf_token %}
+        <div class="modal-header border-bottom py-3">
+          <h5 class="modal-title fw-700 text-dark" id="vendorLabel">Manage Support Vendor SLA</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Vendor Name *</label>
+              {{ vendor_form.vendor_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact Person</label>
+              {{ vendor_form.contact_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Support SLA Level</label>
+              {{ vendor_form.support_sla }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact Phone</label>
+              {{ vendor_form.contact_phone }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Contact Email</label>
+              {{ vendor_form.contact_email }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Support Portal URL</label>
+              {{ vendor_form.support_website }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Contract Agreements Notes</label>
+              {{ vendor_form.notes }}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top py-3">
+          <button type="button" class="btn btn-outline-secondary border-0 btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-sams btn-sm">Save SLA Credentials</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Attach Document Modal -->
+<div class="modal fade" id="uploadDocModal" tabindex="-1" aria-labelledby="uploadDocLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
+      <form method="post" action="{% url 'passports:upload_document' asset.id %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header border-bottom py-3">
+          <h5 class="modal-title fw-700 text-dark" id="uploadDocLabel">Attach Document to Passport</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Document Name *</label>
+              {{ document_form.name }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Category Type *</label>
+              {{ document_form.document_type }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Select File *</label>
+              {{ document_form.file }}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Short Description</label>
+              {{ document_form.description }}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top py-3">
+          <button type="button" class="btn btn-outline-secondary border-0 btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-sams btn-sm">Upload File</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Transfer Detail – SAMS{% endblock %}
+{% block page_title %}Transfer Detail{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0 fw-800">Transfer Record</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Full audit trail for this asset custody transfer.
+    </p>
+  </div>
+  <a href="{% url 'transfers:list' %}" class="btn btn-outline-dark btn-sm px-3 d-inline-flex align-items-center" style="border-radius: 8px; font-size: .82rem;">
+    <i class="bi bi-arrow-left me-1"></i>Back to Transfers
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Transfer Summary Card -->
+  <div class="col-lg-12">
+    <div class="sams-card">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-arrow-left-right me-2" style="color: var(--sams-primary);"></i>Transfer Summary</span>
+      </div>
+      <div class="p-4">
+        <div class="row g-4">
+          <!-- From Employee Panel -->
+          <div class="col-md-4">
+            <div class="p-3 rounded-3" style="background: rgba(220, 53, 69, 0.06); border: 1px solid rgba(220, 53, 69, 0.15);">
+              <div class="text-center mb-3">
+                <i class="bi bi-person-dash-fill" style="font-size: 2rem; color: #dc3545;"></i>
+                <div class="fw-700 mt-1" style="font-size: .75rem; color: #dc3545; text-transform: uppercase; letter-spacing: 1px;">From (Source)</div>
+              </div>
+              <div class="text-center">
+                <div class="fw-700" style="font-size: 1rem;">
+                  <a href="{% url 'employees:detail' transfer.from_employee.id %}" class="text-decoration-none text-dark hover-primary">
+                    {{ transfer.from_employee.full_name }}
+                  </a>
+                </div>
+                <div style="font-size: .78rem; color: var(--sams-muted);">{{ transfer.from_employee.employee_id }}</div>
+                <div style="font-size: .78rem; color: var(--sams-muted);">{{ transfer.from_employee.designation }}</div>
+                <div style="font-size: .78rem; color: var(--sams-muted);">{{ transfer.from_employee.department }}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Arrow / Asset Panel -->
+          <div class="col-md-4 d-flex flex-column align-items-center justify-content-center">
+            <div class="p-3 rounded-3 text-center w-100" style="background: rgba(13, 110, 253, 0.06); border: 1px solid rgba(13, 110, 253, 0.15);">
+              <i class="bi bi-box-seam-fill" style="font-size: 2rem; color: var(--sams-primary);"></i>
+              <div class="fw-700 mt-2" style="font-size: 1rem;">
+                <a href="{% url 'assets:detail' transfer.asset.id %}" class="text-decoration-none text-dark hover-primary">
+                  {{ transfer.asset.asset_name }}
+                </a>
+              </div>
+              <div style="font-size: .78rem; font-family: monospace; color: var(--sams-muted);">{{ transfer.asset.asset_code }}</div>
+              {% if transfer.asset.serial_number %}
+                <div style="font-size: .72rem; color: var(--sams-muted);">S/N: {{ transfer.asset.serial_number }}</div>
+              {% endif %}
+            </div>
+            <div class="my-2">
+              <i class="bi bi-arrow-right" style="font-size: 1.5rem; color: var(--sams-primary);"></i>
+            </div>
+            <div class="text-center">
+              <span class="badge bg-primary px-3 py-2" style="border-radius: 8px; font-size: .78rem;">
+                {{ transfer.transfer_date|date:"M d, Y" }}
+              </span>
+            </div>
+          </div>
+
+          <!-- To Employee Panel -->
+          <div class="col-md-4">
+            <div class="p-3 rounded-3" style="background: rgba(25, 135, 84, 0.06); border: 1px solid rgba(25, 135, 84, 0.15);">
+              <div class="text-center mb-3">
+                <i class="bi bi-person-plus-fill" style="font-size: 2rem; color: #198754;"></i>
+                <div class="fw-700 mt-1" style="font-size: .75rem; color: #198754; text-transform: uppercase; letter-spacing: 1px;">To (Destination)</div>
+              </div>
+              <div class="text-center">
+                <div class="fw-700" style="font-size: 1rem;">
+                  <a href="{% url 'employees:detail' transfer.to_employee.id %}" class="text-decoration-none text-dark hover-primary">
+                    {{ transfer.to_employee.full_name }}
+                  </a>
+                </div>
+                <div style="font-size: .78rem; color: var(--sams-muted);">{{ transfer.to_employee.employee_id }}</div>
+                <div style="font-size: .78rem; color: var(--sams-muted);">{{ transfer.to_employee.designation }}</div>
+                <div style="font-size: .78rem; color: var(--sams-muted);">{{ transfer.to_employee.department }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remarks & Audit -->
+  <div class="col-lg-6">
+    <div class="sams-card h-100">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-chat-text me-2" style="color: var(--sams-primary);"></i>Remarks</span>
+      </div>
+      <div class="p-4">
+        {% if transfer.remarks %}
+          <p style="font-size: .85rem; color: var(--sams-text); white-space: pre-wrap;">{{ transfer.remarks }}</p>
+        {% else %}
+          <p class="text-center py-3" style="color: var(--sams-muted); font-size: .85rem;">No remarks recorded for this transfer.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="sams-card h-100">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-shield-check me-2" style="color: var(--sams-primary);"></i>Audit Information</span>
+      </div>
+      <div class="p-4">
+        <table class="table table-borderless mb-0" style="font-size: .83rem;">
+          <tr>
+            <td class="fw-600" style="width: 40%; color: var(--sams-muted);">Transfer ID</td>
+            <td style="font-family: monospace; font-size: .78rem;">{{ transfer.id }}</td>
+          </tr>
+          <tr>
+            <td class="fw-600" style="color: var(--sams-muted);">Authorised By</td>
+            <td>{{ transfer.transferred_by.first_name }} {{ transfer.transferred_by.last_name }}</td>
+          </tr>
+          <tr>
+            <td class="fw-600" style="color: var(--sams-muted);">Created At</td>
+            <td>{{ transfer.created_at|date:"M d, Y H:i" }}</td>
+          </tr>
+          {% if transfer.from_assignment %}
+          <tr>
+            <td class="fw-600" style="color: var(--sams-muted);">Closed Assignment</td>
+            <td>
+              <a href="{% url 'assignments:detail' transfer.from_assignment.pk %}" class="text-decoration-none">
+                <i class="bi bi-link-45deg"></i> View closed record
+              </a>
+            </td>
+          </tr>
+          {% endif %}
+          {% if transfer.to_assignment %}
+          <tr>
+            <td class="fw-600" style="color: var(--sams-muted);">New Assignment</td>
+            <td>
+              <a href="{% url 'assignments:detail' transfer.to_assignment.pk %}" class="text-decoration-none">
+                <i class="bi bi-link-45deg"></i> View new record
+              </a>
+            </td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

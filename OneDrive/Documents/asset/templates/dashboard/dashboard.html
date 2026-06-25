@@ -1,0 +1,759 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – SAMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome message row -->
+<div class="mb-4">
+  <h4 class="mb-0 fw-800">Welcome, {{ request.user.full_name }}</h4>
+  <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+    Here is an overview of the system's active assets and status details.
+  </p>
+</div><!-- Metrics summary strip -->
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-xxl-7 g-3 mb-4">
+  <!-- Total Assets Card -->
+  <div class="col">
+    <div class="sams-card h-100 p-3.5 position-relative overflow-hidden" style="transition: transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div style="font-size: .75rem; color: var(--sams-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .05em;">Total Assets</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(79,70,229,.1); color: var(--sams-primary); display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-cpu" style="font-size: 1rem;"></i>
+        </div>
+      </div>
+      <h3 class="mb-0 fw-800" style="font-size: 1.6rem;">{{ metrics.total_assets }}</h3>
+      <div class="mt-1 text-muted" style="font-size: .68rem; font-weight: 600;">
+        Active inventory
+      </div>
+    </div>
+  </div>
+
+  <!-- Assigned Assets Card -->
+  <div class="col">
+    <div class="sams-card h-100 p-3.5 position-relative overflow-hidden" style="transition: transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div style="font-size: .75rem; color: var(--sams-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .05em;">Assigned</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16,185,129,.1); color: var(--sams-success); display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-person-badge" style="font-size: 1rem;"></i>
+        </div>
+      </div>
+      <h3 class="mb-0 fw-800" style="font-size: 1.6rem;">{{ metrics.assigned_assets }}</h3>
+      <div class="mt-1 text-success" style="font-size: .68rem; font-weight: 600;">
+        In active custody
+      </div>
+    </div>
+  </div>
+
+  <!-- Available Assets Card -->
+  <div class="col">
+    <div class="sams-card h-100 p-3.5 position-relative overflow-hidden" style="transition: transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div style="font-size: .75rem; color: var(--sams-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .05em;">Available</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(6,182,212,.1); color: var(--sams-accent); display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-check-circle" style="font-size: 1rem;"></i>
+        </div>
+      </div>
+      <h3 class="mb-0 fw-800" style="font-size: 1.6rem;">{{ metrics.available_assets }}</h3>
+      <div class="mt-1 text-info" style="font-size: .68rem; font-weight: 600;">
+        Ready to deploy
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance Assets Card -->
+  <div class="col">
+    <div class="sams-card h-100 p-3.5 position-relative overflow-hidden" style="transition: transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div style="font-size: .75rem; color: var(--sams-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .05em;">Maintenance</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(239,68,68,.1); color: var(--sams-danger); display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-wrench-adjustable" style="font-size: 1rem;"></i>
+        </div>
+      </div>
+      <h3 class="mb-0 fw-800" style="font-size: 1.6rem;">{{ metrics.maintenance_assets }}</h3>
+      <div class="mt-1 text-danger" style="font-size: .68rem; font-weight: 600;">
+        In repair / service
+      </div>
+    </div>
+  </div>
+
+  <!-- Idle Assets Card -->
+  <div class="col">
+    <div class="sams-card h-100 p-3.5 position-relative overflow-hidden" style="transition: transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div style="font-size: .75rem; color: var(--sams-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .05em;">Idle Assets</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(245,158,11,.1); color: #f59e0b; display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-hourglass-split" style="font-size: 1rem;"></i>
+        </div>
+      </div>
+      <h3 class="mb-0 fw-800" style="font-size: 1.6rem;">{{ metrics.idle_assets }}</h3>
+      <div class="mt-1 text-warning" style="font-size: .68rem; font-weight: 600;">
+        Unassigned &gt; 60 days
+      </div>
+    </div>
+  </div>
+
+  <!-- Critical Assets Card -->
+  <div class="col">
+    <div class="sams-card h-100 p-3.5 position-relative overflow-hidden" style="transition: transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div style="font-size: .75rem; color: var(--sams-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .05em;">Critical</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(31,41,55,.1); color: #1f2937; display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-exclamation-octagon" style="font-size: 1rem;"></i>
+        </div>
+      </div>
+      <h3 class="mb-0 fw-800" style="font-size: 1.6rem;">{{ metrics.critical_assets }}</h3>
+      <div class="mt-1 text-dark" style="font-size: .68rem; font-weight: 600;">
+        Health score &lt; 40
+      </div>
+    </div>
+  </div>
+
+  <!-- Warranty Expiring Assets Card -->
+  <div class="col">
+    <div class="sams-card h-100 p-3.5 position-relative overflow-hidden" style="transition: transform .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div style="font-size: .75rem; color: var(--sams-muted); text-transform: uppercase; font-weight: 700; letter-spacing: .05em;">Expiring Warranty</div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(100,116,139,.1); color: #64748b; display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-shield-exclamation" style="font-size: 1rem;"></i>
+        </div>
+      </div>
+      <h3 class="mb-0 fw-800" style="font-size: 1.6rem;">{{ metrics.warranty_expiring_assets }}</h3>
+      <div class="mt-1 text-secondary" style="font-size: .68rem; font-weight: 600;">
+        Expires in 30 days
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+  <!-- Chart 1: Asset Distribution by Category -->
+  <div class="col-lg-6">
+    <div class="sams-card h-100 p-4">
+      <h6 class="fw-700 text-muted mb-3"><i class="bi bi-pie-chart-fill me-2 text-primary"></i>Asset Distribution by Category</h6>
+      <div style="height: 250px; position: relative;">
+        <canvas id="categoryDistChart"></canvas>
+      </div>
+      <div class="d-flex flex-wrap gap-2 justify-content-center mt-3" id="categoryChartLegends" style="font-size: .72rem;"></div>
+    </div>
+  </div>
+
+  <!-- Chart 2: Department Usage & Valuation -->
+  <div class="col-lg-6">
+    <div class="sams-card h-100 p-4">
+      <h6 class="fw-700 text-muted mb-3"><i class="bi bi-bar-chart-fill me-2 text-success"></i>Department Usage &amp; Valuation</h6>
+      <div style="height: 250px; position: relative;">
+        <canvas id="deptUsageChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 3: Asset Health Distribution -->
+  <div class="col-lg-6">
+    <div class="sams-card h-100 p-4">
+      <h6 class="fw-700 text-muted mb-3"><i class="bi bi-heart-pulse-fill me-2 text-danger"></i>Asset Health Distribution</h6>
+      <div style="height: 250px; position: relative;">
+        <canvas id="healthDistChart"></canvas>
+      </div>
+      <div class="d-flex flex-wrap gap-2 justify-content-center mt-3" id="healthChartLegends" style="font-size: .72rem;"></div>
+    </div>
+  </div>
+
+  <!-- Chart 4: Utilization Distribution -->
+  <div class="col-lg-6">
+    <div class="sams-card h-100 p-4">
+      <h6 class="fw-700 text-muted mb-3"><i class="bi bi-speedometer2 me-2 text-warning"></i>Utilization Distribution (Idle Engine)</h6>
+      <div style="height: 250px; position: relative;">
+        <canvas id="utilizationDistChart"></canvas>
+      </div>
+      <div class="d-flex flex-wrap gap-2 justify-content-center mt-3" id="utilizationChartLegends" style="font-size: .72rem;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Average Fleet Health SVG ring -->
+  <div class="col-lg-4 col-md-6">
+    <div class="sams-card h-100 p-4 text-center d-flex flex-column align-items-center justify-content-center">
+      <h6 class="fw-700 text-muted mb-3" style="font-size: .75rem; text-transform: uppercase; letter-spacing: .05em;">Fleet Health Index</h6>
+      
+      <!-- SVG Radial Progress Ring -->
+      <div class="position-relative d-inline-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px;">
+        <svg class="w-100 h-100" viewBox="0 0 36 36">
+          <path stroke="rgba(0,0,0,0.06)" stroke-width="3" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          <path stroke="{% if metrics.fleet_health.avg_health >= 80 %}#10b981{% elif metrics.fleet_health.avg_health >= 60 %}#3b82f6{% elif metrics.fleet_health.avg_health >= 40 %}#f59e0b{% elif metrics.fleet_health.avg_health >= 20 %}#ef4444{% else %}#1f2937{% endif %}" 
+                stroke-width="3.5" stroke-dasharray="{{ metrics.fleet_health.avg_health }}, 100" stroke-linecap="round" fill="none" 
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+        </svg>
+        <div class="position-absolute text-center">
+          <span class="d-block fw-800" style="font-size: 1.8rem; line-height: 1; color: var(--sams-text);">{{ metrics.fleet_health.avg_health }}</span>
+          <span class="text-uppercase fw-700 text-muted" style="font-size: 0.55rem; letter-spacing: 0.05em;">Avg Score</span>
+        </div>
+      </div>
+      
+      <div>
+        <span class="badge {% if metrics.fleet_health.avg_health >= 80 %}bg-success-subtle text-success{% elif metrics.fleet_health.avg_health >= 60 %}bg-primary-subtle text-primary{% elif metrics.fleet_health.avg_health >= 40 %}bg-warning-subtle text-warning{% elif metrics.fleet_health.avg_health >= 20 %}bg-danger-subtle text-danger{% else %}bg-dark-subtle text-dark{% endif %} px-3 py-1.5 fw-700" style="border-radius: 6px; font-size: .8rem;">
+          Condition: 
+          {% if metrics.fleet_health.avg_health >= 80 %}Excellent
+          {% elif metrics.fleet_health.avg_health >= 60 %}Good
+          {% elif metrics.fleet_health.avg_health >= 40 %}Fair
+          {% elif metrics.fleet_health.avg_health >= 20 %}Poor
+          {% else %}Critical
+          {% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Operations -->
+  <div class="col-lg-8 col-md-6">
+    <div class="sams-card h-100">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-lightning-charge-fill me-2" style="color: var(--sams-warning);"></i>Quick Operations</span>
+      </div>
+      <div class="sams-card-body p-0">
+        <div class="row g-0">
+          <div class="col-sm-6 border-bottom border-end">
+            <a href="{% url 'assets:asset_list' %}" class="d-flex align-items-center gap-3 px-4 py-3.5 text-decoration-none" style="color: var(--sams-text); transition: .2s;" onmouseover="this.style.background='rgba(79,70,229,.04)'" onmouseout="this.style.background=''">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(79,70,229,.1); display: flex; align-items: center; justify-content: center; color: var(--sams-primary);">
+                <i class="bi bi-cpu-fill" style="font-size: 1rem;"></i>
+              </div>
+              <div>
+                <div style="font-size: .82rem; font-weight: 600;">Manage Asset Inventory</div>
+                <div style="font-size: .72rem; color: var(--sams-muted);">View, update, or onboard new hardware</div>
+              </div>
+            </a>
+          </div>
+          <div class="col-sm-6 border-bottom">
+            <a href="{% url 'assignments:assignment_list' %}" class="d-flex align-items-center gap-3 px-4 py-3.5 text-decoration-none" style="color: var(--sams-text); transition: .2s;" onmouseover="this.style.background='rgba(16,185,129,.04)'" onmouseout="this.style.background=''">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(16,185,129,.1); display: flex; align-items: center; justify-content: center; color: var(--sams-success);">
+                <i class="bi bi-person-workspace" style="font-size: 1rem;"></i>
+              </div>
+              <div>
+                <div style="font-size: .82rem; font-weight: 600;">Asset Assignments</div>
+                <div style="font-size: .72rem; color: var(--sams-muted);">Allocate items to employees or log returns</div>
+              </div>
+            </a>
+          </div>
+          <div class="col-sm-6 border-end">
+            <a href="{% url 'maintenance:maintenance_list' %}" class="d-flex align-items-center gap-3 px-4 py-3.5 text-decoration-none" style="color: var(--sams-text); transition: .2s;" onmouseover="this.style.background='rgba(239,68,68,.04)'" onmouseout="this.style.background=''">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(239,68,68,.1); display: flex; align-items: center; justify-content: center; color: #ef4444;">
+                <i class="bi bi-tools" style="font-size: 1rem;"></i>
+              </div>
+              <div>
+                <div style="font-size: .82rem; font-weight: 600;">Maintenance &amp; Service</div>
+                <div style="font-size: .72rem; color: var(--sams-muted);">Schedule diagnostics or track repair costs</div>
+              </div>
+            </a>
+          </div>
+          <div class="col-sm-6">
+            <a href="{% url 'employees:employee_list' %}" class="d-flex align-items-center gap-3 px-4 py-3.5 text-decoration-none" style="color: var(--sams-text); transition: .2s;" onmouseover="this.style.background='rgba(6,182,212,.04)'" onmouseout="this.style.background=''">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(6,182,212,.1); display: flex; align-items: center; justify-content: center; color: var(--sams-accent);">
+                <i class="bi bi-people-fill" style="font-size: 1rem;"></i>
+              </div>
+              <div>
+                <div style="font-size: .82rem; font-weight: 600;">Employee Directory</div>
+                <div style="font-size: .72rem; color: var(--sams-muted);">Browse staff profiles and organizational units</div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fleet Idle Assets Alert Panel -->
+<div class="row g-4 mt-2 mb-4">
+  <div class="col-12">
+    <div class="sams-card">
+      <div class="sams-card-header d-flex justify-content-between align-items-center">
+        <span class="sams-card-title">
+          <i class="bi bi-hourglass-split me-2 text-warning"></i>Fleet Idle Assets &amp; Recommendations
+        </span>
+        <span class="badge bg-warning-subtle text-warning fw-700">
+          {{ metrics.idle_report.counts.total_underutilized }} Underutilized Assets
+        </span>
+      </div>
+      <div class="sams-card-body p-0">
+        <!-- Visual status bar showing counts of Low Usage vs. Idle vs. Unused assets -->
+        <div class="px-4 py-3 border-bottom d-flex align-items-center gap-4 flex-wrap" style="background: rgba(248, 250, 252, 0.5);">
+          <div class="fw-700 text-muted" style="font-size: .75rem; text-transform: uppercase; letter-spacing: .05em;">Fleet Underutilization Profile</div>
+          
+          <div class="flex-grow-1 d-flex" style="height: 10px; background: rgba(0,0,0,0.06); border-radius: 6px; overflow: hidden; min-width: 200px;">
+            {% if metrics.idle_report.counts.total_underutilized > 0 %}
+              <div class="bg-primary" style="width: calc(({{ metrics.idle_report.counts.low_usage }} / {{ metrics.idle_report.counts.total_underutilized }}) * 100%); transition: width 0.5s ease;" title="Low Usage (31-60 days): {{ metrics.idle_report.counts.low_usage }}"></div>
+              <div class="bg-warning" style="width: calc(({{ metrics.idle_report.counts.idle }} / {{ metrics.idle_report.counts.total_underutilized }}) * 100%); transition: width 0.5s ease;" title="Idle (61-90 days): {{ metrics.idle_report.counts.idle }}"></div>
+              <div class="bg-danger" style="width: calc(({{ metrics.idle_report.counts.unused }} / {{ metrics.idle_report.counts.total_underutilized }}) * 100%); transition: width 0.5s ease;" title="Unused (90+ days): {{ metrics.idle_report.counts.unused }}"></div>
+            {% else %}
+              <div class="bg-success w-100" title="All assets active!"></div>
+            {% endif %}
+          </div>
+          
+          <div class="d-flex gap-3" style="font-size: .75rem;">
+            <span class="d-flex align-items-center gap-1 fw-600"><span class="badge bg-primary-subtle text-primary">{{ metrics.idle_report.counts.low_usage }}</span> Low Usage</span>
+            <span class="d-flex align-items-center gap-1 fw-600"><span class="badge bg-warning-subtle text-warning">{{ metrics.idle_report.counts.idle }}</span> Idle</span>
+            <span class="d-flex align-items-center gap-1 fw-600"><span class="badge bg-danger-subtle text-danger">{{ metrics.idle_report.counts.unused }}</span> Unused</span>
+          </div>
+        </div>
+
+        {% if metrics.idle_report.top_idle_assets %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: .8rem;">
+              <thead class="table-light text-muted">
+                <tr>
+                  <th scope="col" class="ps-4">Asset Details</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Location</th>
+                  <th scope="col">Idle Period</th>
+                  <th scope="col">Savings Estimate</th>
+                  <th scope="col">Action Recommendation</th>
+                  <th scope="col" class="pe-4 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in metrics.idle_report.top_idle_assets %}
+                  <tr>
+                    <td class="ps-4">
+                      <div class="d-flex align-items-center gap-2">
+                        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(79,70,229,.05); color: var(--sams-primary); display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                          <i class="bi bi-hourglass-split text-{{ item.color_class }}"></i>
+                        </div>
+                        <div>
+                          <a href="{% url 'assets:detail' item.asset.id %}" class="fw-700 text-dark text-decoration-none">{{ item.asset.asset_name }}</a>
+                          <div class="text-muted font-monospace" style="font-size: .72rem;">{{ item.asset.asset_code }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ item.asset.category.name|default:"-" }}</td>
+                    <td>{{ item.asset.location.name|default:"-" }}</td>
+                    <td>
+                      <span class="fw-700 text-dark">{{ item.idle_days }} days</span>
+                      <span class="d-block text-muted" style="font-size: .7rem;">Unassigned</span>
+                    </td>
+                    <td>
+                      {% if item.estimated_savings > 0 %}
+                        <span class="fw-700 text-success">${{ item.estimated_savings|floatformat:2 }}</span>
+                      {% else %}
+                        <span class="text-muted">-</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <span class="badge {{ item.badge_class }} mb-1 d-inline-block">{{ item.tier }}</span>
+                      <div class="text-muted text-wrap d-block" style="font-size: .75rem; max-width: 250px;">
+                        {{ item.recommendation }}
+                      </div>
+                    </td>
+                    <td class="pe-4 text-end">
+                      <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'passports:passport' item.asset.id %}" class="btn btn-outline-primary btn-xs" title="View Digital Passport">
+                          <i class="bi bi-file-earmark-person"></i> Passport
+                        </a>
+                        <a href="{% url 'assignments:assignment_list' %}" class="btn btn-outline-success btn-xs" title="Assign Asset">
+                          <i class="bi bi-person-plus"></i> Reassign
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-5">
+            <div style="font-size: 2.2rem; color: var(--sams-success);"><i class="bi bi-check2-circle"></i></div>
+            <h6 class="fw-700 text-dark mt-2">No Idle Assets Detected</h6>
+            <p class="text-muted mb-0" style="font-size: .75rem;">All assets in the fleet are active or recently returned.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Top Critical Assets Table -->
+<div class="row g-4 mt-2 mb-4">
+  <div class="col-12">
+    <div class="sams-card">
+      <div class="sams-card-header d-flex justify-content-between align-items-center">
+        <span class="sams-card-title"><i class="bi bi-exclamation-octagon-fill me-2 text-danger"></i>Fleet Health Attention List (Score &lt; 40)</span>
+        <span class="badge bg-danger-subtle text-danger fw-700">{{ metrics.fleet_health.critical_assets|length }} Assets Alerting</span>
+      </div>
+      <div class="sams-card-body p-0">
+        {% if metrics.fleet_health.critical_assets %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: .8rem;">
+              <thead class="table-light text-muted">
+                <tr>
+                  <th scope="col" class="ps-4">Asset Details</th>
+                  <th scope="col">Serial Number</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Health Score</th>
+                  <th scope="col">Condition Recommendation</th>
+                  <th scope="col" class="pe-4 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for asset in metrics.fleet_health.critical_assets %}
+                  <tr>
+                    <td class="ps-4">
+                      <div class="d-flex align-items-center gap-2">
+                        <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(239,68,68,.1); color: var(--sams-danger); display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                          <i class="bi bi-cpu"></i>
+                        </div>
+                        <div>
+                          <a href="{% url 'assets:detail' asset.id %}" class="fw-700 text-dark text-decoration-none">{{ asset.asset_name }}</a>
+                          <div class="text-muted font-monospace" style="font-size: .72rem;">{{ asset.asset_code }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="text-muted font-monospace">{{ asset.serial_number }}</span></td>
+                    <td>
+                      <span class="badge bg-{% if asset.status == 'Available' %}success{% elif asset.status == 'Assigned' %}primary{% elif asset.status == 'Maintenance' %}warning text-dark{% else %}danger{% endif %}-subtle text-{% if asset.status == 'Available' %}success{% elif asset.status == 'Assigned' %}primary{% elif asset.status == 'Maintenance' %}warning{% else %}danger{% endif %} fw-600">
+                        {{ asset.status }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge bg-{% if asset.health_score < 20 %}dark text-white{% else %}danger-subtle text-danger{% endif %} px-2 py-1.5 fw-700">
+                        {{ asset.health_score }} / 100
+                      </span>
+                    </td>
+                    <td>
+                      <span class="text-muted text-wrap d-inline-block" style="max-width: 300px; font-size: .75rem;">
+                        {{ asset.health_status }} - {% if asset.health_score < 20 %}Immediate inspection or decommission recommended.{% else %}Plan for replacement or major service.{% endif %}
+                      </span>
+                    </td>
+                    <td class="pe-4 text-end">
+                      <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'passports:passport' asset.id %}" class="btn btn-outline-primary btn-xs" title="View Digital Passport">
+                          <i class="bi bi-file-earmark-person"></i> Passport
+                        </a>
+                        {% if asset.status != 'Maintenance' %}
+                          <a href="{% url 'maintenance:raise' %}?asset_id={{ asset.id }}" class="btn btn-outline-danger btn-xs" title="Raise Maintenance Ticket">
+                            <i class="bi bi-tools"></i> Service
+                          </a>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-5">
+            <div style="font-size: 2.2rem; color: var(--sams-success);"><i class="bi bi-shield-check"></i></div>
+            <h6 class="fw-700 text-dark mt-2">All Assets Healthy</h6>
+            <p class="text-muted mb-0" style="font-size: .75rem;">No active assets with poor or critical condition detected in the fleet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Embed data securely for Chart.js -->
+{{ metrics.asset_distribution|json_script:"asset-dist-raw" }}
+{{ metrics.department_usage|json_script:"dept-usage-raw" }}
+{{ metrics.fleet_health.health_distribution|json_script:"health-dist-raw" }}
+{{ metrics.idle_report.distribution|json_script:"utilization-dist-raw" }}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // ----------------------------------------------------
+    // Chart 1: Asset Distribution by Category (Doughnut)
+    // ----------------------------------------------------
+    const assetDistRaw = JSON.parse(document.getElementById('asset-dist-raw').textContent);
+    const assetLabels = Object.keys(assetDistRaw);
+    const assetValues = Object.values(assetDistRaw);
+    const assetCtx = document.getElementById('categoryDistChart').getContext('2d');
+
+    const assetColors = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#ec4899', '#8b5cf6'];
+
+    if (assetValues.length === 0) {
+      assetCtx.font = '13px Inter';
+      assetCtx.textAlign = 'center';
+      assetCtx.fillStyle = '#64748b';
+      assetCtx.fillText('No asset distribution data available', 125, 125);
+    } else {
+      new Chart(assetCtx, {
+        type: 'doughnut',
+        data: {
+          labels: assetLabels,
+          datasets: [{
+            data: assetValues,
+            backgroundColor: assetColors,
+            borderWidth: 1.5,
+            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--sams-surface') || '#ffffff',
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              padding: 8,
+              cornerRadius: 6,
+              titleFont: { family: 'Inter', weight: 'bold' },
+              bodyFont: { family: 'Inter' }
+            }
+          },
+          cutout: '72%'
+        }
+      });
+
+      // Populate custom legends for category chart
+      const categoryLegendContainer = document.getElementById('categoryChartLegends');
+      assetLabels.forEach((label, index) => {
+        const col = document.createElement('div');
+        col.className = 'd-flex align-items-center gap-1.5';
+        col.style.fontSize = '.7rem';
+        col.style.fontWeight = '500';
+
+        const dot = document.createElement('span');
+        dot.style.width = '8px';
+        dot.style.height = '8px';
+        dot.style.borderRadius = '50%';
+        dot.style.backgroundColor = assetColors[index % assetColors.length];
+        dot.style.display = 'inline-block';
+
+        const text = document.createElement('span');
+        text.textContent = `${label} (${assetValues[index]})`;
+        text.style.color = 'var(--sams-text)';
+
+        col.appendChild(dot);
+        col.appendChild(text);
+        categoryLegendContainer.appendChild(col);
+      });
+    }
+
+    // ----------------------------------------------------
+    // Chart 2: Department Usage & Valuation (Bar)
+    // ----------------------------------------------------
+    const deptUsageRaw = JSON.parse(document.getElementById('dept-usage-raw').textContent);
+    const deptLabels = Object.keys(deptUsageRaw);
+    const deptCounts = deptLabels.map(k => deptUsageRaw[k].count);
+    const deptValues = deptLabels.map(k => deptUsageRaw[k].value);
+    const deptCtx = document.getElementById('deptUsageChart').getContext('2d');
+
+    if (deptLabels.length === 0) {
+      deptCtx.font = '13px Inter';
+      deptCtx.textAlign = 'center';
+      deptCtx.fillStyle = '#64748b';
+      deptCtx.fillText('No department assignment data available', 125, 125);
+    } else {
+      new Chart(deptCtx, {
+        type: 'bar',
+        data: {
+          labels: deptLabels,
+          datasets: [
+            {
+              label: 'Asset Count',
+              data: deptCounts,
+              backgroundColor: '#4f46e5',
+              yAxisID: 'yCount',
+              borderRadius: 4
+            },
+            {
+              label: 'Asset Valuation ($)',
+              data: deptValues,
+              backgroundColor: '#10b981',
+              yAxisID: 'yValue',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: {
+              padding: 8,
+              cornerRadius: 6,
+              titleFont: { family: 'Inter', weight: 'bold' },
+              bodyFont: { family: 'Inter' }
+            }
+          },
+          scales: {
+            yCount: {
+              type: 'linear',
+              position: 'left',
+              grid: { color: 'rgba(0,0,0,0.03)' },
+              ticks: { font: { family: 'Inter', size: 9 } },
+              title: { display: true, text: 'Count', font: { family: 'Inter', size: 9, weight: 'bold' } }
+            },
+            yValue: {
+              type: 'linear',
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              ticks: { font: { family: 'Inter', size: 9 } },
+              title: { display: true, text: 'Valuation ($)', font: { family: 'Inter', size: 9, weight: 'bold' } }
+            },
+            x: {
+              ticks: { font: { family: 'Inter', size: 9 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ----------------------------------------------------
+    // Chart 3: Health Distribution (Doughnut)
+    // ----------------------------------------------------
+    const healthDistRaw = JSON.parse(document.getElementById('health-dist-raw').textContent);
+    const healthLabels = Object.keys(healthDistRaw);
+    const healthValues = Object.values(healthDistRaw);
+    const healthCtx = document.getElementById('healthDistChart').getContext('2d');
+
+    const healthColors = {
+      'Excellent': '#10b981',
+      'Good': '#3b82f6',
+      'Fair': '#f59e0b',
+      'Poor': '#ef4444',
+      'Critical': '#1f2937'
+    };
+    const healthBackgrounds = healthLabels.map(l => healthColors[l] || '#818cf8');
+    const totalHealthCount = healthValues.reduce((a, b) => a + b, 0);
+
+    if (totalHealthCount === 0) {
+      healthCtx.font = '13px Inter';
+      healthCtx.textAlign = 'center';
+      healthCtx.fillStyle = '#64748b';
+      healthCtx.fillText('No health records calculated', 125, 125);
+    } else {
+      new Chart(healthCtx, {
+        type: 'doughnut',
+        data: {
+          labels: healthLabels,
+          datasets: [{
+            data: healthValues,
+            backgroundColor: healthBackgrounds,
+            borderWidth: 1.5,
+            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--sams-surface') || '#ffffff',
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              padding: 8,
+              cornerRadius: 6,
+              titleFont: { family: 'Inter', weight: 'bold' },
+              bodyFont: { family: 'Inter' }
+            }
+          },
+          cutout: '72%'
+        }
+      });
+
+      const healthLegendContainer = document.getElementById('healthChartLegends');
+      healthLabels.forEach((label, index) => {
+        if (healthValues[index] > 0) {
+          const col = document.createElement('div');
+          col.className = 'd-flex align-items-center gap-1.5';
+          col.style.fontSize = '.7rem';
+          col.style.fontWeight = '500';
+
+          const dot = document.createElement('span');
+          dot.style.width = '8px';
+          dot.style.height = '8px';
+          dot.style.borderRadius = '50%';
+          dot.style.backgroundColor = healthBackgrounds[index];
+          dot.style.display = 'inline-block';
+
+          const text = document.createElement('span');
+          text.textContent = `${label} (${healthValues[index]})`;
+          text.style.color = 'var(--sams-text)';
+
+          col.appendChild(dot);
+          col.appendChild(text);
+          healthLegendContainer.appendChild(col);
+        }
+      });
+    }
+
+    // ----------------------------------------------------
+    // Chart 4: Utilization Distribution (Pie)
+    // ----------------------------------------------------
+    const utilDistRaw = JSON.parse(document.getElementById('utilization-dist-raw').textContent);
+    const utilLabels = Object.keys(utilDistRaw);
+    const utilValues = Object.values(utilDistRaw);
+    const utilCtx = document.getElementById('utilizationDistChart').getContext('2d');
+
+    const utilColors = {
+      'Active': '#10b981',
+      'Low Usage': '#3b82f6',
+      'Idle': '#f59e0b',
+      'Unused': '#ef4444'
+    };
+    const utilBackgrounds = utilLabels.map(l => utilColors[l] || '#818cf8');
+    const totalUtilCount = utilValues.reduce((a, b) => a + b, 0);
+
+    if (totalUtilCount === 0) {
+      utilCtx.font = '13px Inter';
+      utilCtx.textAlign = 'center';
+      utilCtx.fillStyle = '#64748b';
+      utilCtx.fillText('No asset assignments recorded', 125, 125);
+    } else {
+      new Chart(utilCtx, {
+        type: 'pie',
+        data: {
+          labels: utilLabels,
+          datasets: [{
+            data: utilValues,
+            backgroundColor: utilBackgrounds,
+            borderWidth: 1.5,
+            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--sams-surface') || '#ffffff',
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              padding: 8,
+              cornerRadius: 6,
+              titleFont: { family: 'Inter', weight: 'bold' },
+              bodyFont: { family: 'Inter' }
+            }
+          }
+        }
+      });
+
+      const utilizationLegendContainer = document.getElementById('utilizationChartLegends');
+      utilLabels.forEach((label, index) => {
+        if (utilValues[index] > 0) {
+          const col = document.createElement('div');
+          col.className = 'd-flex align-items-center gap-1.5';
+          col.style.fontSize = '.7rem';
+          col.style.fontWeight = '500';
+
+          const dot = document.createElement('span');
+          dot.style.width = '8px';
+          dot.style.height = '8px';
+          dot.style.borderRadius = '50%';
+          dot.style.backgroundColor = utilBackgrounds[index];
+          dot.style.display = 'inline-block';
+
+          const text = document.createElement('span');
+          text.textContent = `${label} (${utilValues[index]})`;
+          text.style.color = 'var(--sams-text)';
+
+          col.appendChild(dot);
+          col.appendChild(text);
+          utilizationLegendContainer.appendChild(col);
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

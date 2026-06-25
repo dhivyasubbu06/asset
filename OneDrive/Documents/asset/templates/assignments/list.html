@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Asset Assignments – SAMS{% endblock %}
+{% block page_title %}Asset Assignments{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0 fw-800">Asset Assignments</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Track custody handovers, return deadlines, and checkout history.
+    </p>
+  </div>
+  <a href="{% url 'assignments:assign' %}" class="btn btn-primary btn-sm px-3 fw-600 d-inline-flex align-items-center" style="border-radius: 8px; font-size: .82rem;">
+    <i class="bi bi-plus-lg me-1.5"></i>Assign Asset
+  </a>
+</div>
+
+<!-- Filters and Search -->
+<div class="sams-card mb-4">
+  <form method="get" action="{% url 'assignments:list' %}" class="row g-3 align-items-center p-3">
+    <!-- Search Query -->
+    <div class="col-md-5">
+      <div class="position-relative">
+        <input type="text" name="q" value="{{ current_q }}" placeholder="Search by asset, employee or serial..."
+          class="form-control form-control-sm ps-4"
+          style="border-radius: 8px; font-size: .82rem; height: 38px;"/>
+        <i class="bi bi-search position-absolute" style="left: .7rem; top: 50%; transform: translateY(-50%);
+          color: var(--sams-muted); font-size: .8rem; pointer-events: none;"></i>
+      </div>
+    </div>
+    <!-- Status Filter -->
+    <div class="col-md-4">
+      <select name="status" class="form-select form-select-sm" style="border-radius: 8px; font-size: .82rem; height: 38px;">
+        <option value="">All Statuses</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if current_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <!-- Actions -->
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-dark btn-sm px-3 flex-grow-1" style="border-radius: 8px; height: 38px; font-size: .82rem;">
+        Filter
+      </button>
+      <a href="{% url 'assignments:list' %}" class="btn Sams-btn-secondary btn-sm px-3 d-flex align-items-center justify-content-center" style="border-radius: 8px; height: 38px; font-size: .82rem; border: 1px solid var(--sams-border);">
+        Reset
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Custody Table Card -->
+<div class="sams-card">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-person-badge-fill me-2" style="color: var(--sams-primary);"></i>Custody Ledger</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="sams-table" id="assignmentsTable">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Assigned To</th>
+          <th>Issued By</th>
+          <th>Assigned Date</th>
+          <th>Due Date</th>
+          <th>Return Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for assignment in assignments %}
+        <tr>
+          <td>
+            <div class="fw-600" style="font-size: .85rem;">
+              <a href="{% url 'assets:detail' assignment.asset.id %}" class="text-decoration-none text-dark hover-primary fw-700">
+                {{ assignment.asset.asset_name }}
+              </a>
+            </div>
+            <div style="font-size: .72rem; color: var(--sams-muted); font-family: monospace;">Code: {{ assignment.asset.asset_code }}</div>
+          </td>
+          <td>
+            <div class="fw-600" style="font-size: .83rem;">
+              <a href="{% url 'employees:detail' assignment.employee.id %}" class="text-decoration-none text-dark hover-primary fw-600">
+                {{ assignment.employee.first_name }} {{ assignment.employee.last_name }}
+              </a>
+            </div>
+            <div style="font-size: .72rem; color: var(--sams-muted);">ID: {{ assignment.employee.employee_id }}</div>
+          </td>
+          <td style="font-size: .83rem; color: var(--sams-muted);">{{ assignment.assigned_by.first_name }} {{ assignment.assigned_by.last_name }}</td>
+          <td style="font-size: .83rem; color: var(--sams-text);">{{ assignment.assigned_date|date:"M d, Y" }}</td>
+          <td style="font-size: .83rem; color: var(--sams-text);">{{ assignment.due_date|date:"M d, Y"|default:"No Due Date" }}</td>
+          <td style="font-size: .83rem; color: var(--sams-muted);">{{ assignment.return_date|date:"M d, Y"|default:"—" }}</td>
+          <td>
+            {% if assignment.status == 'active' %}
+              <span class="badge bg-primary px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Active</span>
+            {% elif assignment.status == 'returned' %}
+              <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Returned</span>
+            {% else %}
+              <span class="badge bg-danger px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Overdue</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'assignments:detail' assignment.pk %}" class="btn btn-outline-dark btn-xs px-2" style="border-radius: 6px; font-size: .75rem; padding: 0.25rem 0.5rem;">
+                <i class="bi bi-eye"></i> View
+              </a>
+              {% if assignment.status == 'active' %}
+                <a href="{% url 'assignments:return' assignment.pk %}" class="btn btn-success btn-xs px-2 text-white" style="border-radius: 6px; font-size: .75rem; padding: 0.25rem 0.5rem;">
+                  <i class="bi bi-arrow-left-right"></i> Return
+                </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-5">
+            <div style="color: var(--sams-muted);">
+              <i class="bi bi-person-workspace" style="font-size: 2.5rem; display: block; margin-bottom: .75rem; opacity: .4;"></i>
+              No custody records found matching criteria.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <div class="d-flex justify-content-between align-items-center p-3 border-top">
+    <div style="font-size: .8rem; color: var(--sams-muted);">
+      Showing page {{ page_obj.number }} of {{ paginator.num_pages }}
+    </div>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?q={{ current_q }}&status={{ current_status }}&page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        {% for page_num in paginator.page_range %}
+          <li class="page-item {% if page_num == page_obj.number %}active{% endif %}"><a class="page-link" href="?q={{ current_q }}&status={{ current_status }}&page={{ page_num }}">{{ page_num }}</a></li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?q={{ current_q }}&status={{ current_status }}&page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

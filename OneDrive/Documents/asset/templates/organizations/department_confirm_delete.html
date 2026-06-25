@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Delete Department – SAMS{% endblock %}
+{% block page_title %}Delete Department{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="sams-card p-4 border border-danger">
+      <div class="text-center mb-4 text-danger">
+        <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem;"></i>
+        <h5 class="fw-800 mt-3">Confirm Deletion</h5>
+      </div>
+      <p class="text-center mb-4">
+        Are you sure you want to delete the department <strong>"{{ department.name }}"</strong>? This action will permanently remove it from the system, and cannot be undone.
+      </p>
+      
+      <form method="post" class="text-center">
+        {% csrf_token %}
+        <a href="{% url 'organizations:departments' %}" class="btn btn-outline-secondary me-2 px-4">Cancel</a>
+        <button type="submit" class="btn btn-danger px-4">Delete Permanently</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

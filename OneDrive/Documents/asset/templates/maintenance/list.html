@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Tickets – SAMS{% endblock %}
+{% block page_title %}Maintenance Tickets{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0 fw-800">Maintenance Tickets</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Track, update, resolve, and close asset repair and servicing tickets.
+    </p>
+  </div>
+  <a href="{% url 'maintenance:raise' %}" class="btn btn-primary btn-sm px-3 fw-600 d-inline-flex align-items-center" style="border-radius: 8px; font-size: .82rem;">
+    <i class="bi bi-plus-lg me-1.5"></i>Raise Ticket
+  </a>
+</div>
+
+<!-- Filters and Search -->
+<div class="sams-card mb-4">
+  <form method="get" action="{% url 'maintenance:list' %}" class="row g-3 align-items-center p-3">
+    <!-- Search Query -->
+    <div class="col-md-4">
+      <div class="position-relative">
+        <input type="text" name="q" value="{{ current_q }}" placeholder="Search by ticket #, description, asset or technician..."
+          class="form-control form-control-sm ps-4"
+          style="border-radius: 8px; font-size: .82rem; height: 38px;"/>
+        <i class="bi bi-search position-absolute" style="left: .7rem; top: 50%; transform: translateY(-50%);
+          color: var(--sams-muted); font-size: .8rem; pointer-events: none;"></i>
+      </div>
+    </div>
+    <!-- Status Filter -->
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm" style="border-radius: 8px; font-size: .82rem; height: 38px;">
+        <option value="">All Statuses</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if current_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <!-- Priority Filter -->
+    <div class="col-md-3">
+      <select name="priority" class="form-select form-select-sm" style="border-radius: 8px; font-size: .82rem; height: 38px;">
+        <option value="">All Priorities</option>
+        {% for code, label in priority_choices %}
+          <option value="{{ code }}" {% if current_priority == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <!-- Actions -->
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-dark btn-sm px-3 flex-grow-1" style="border-radius: 8px; height: 38px; font-size: .82rem;">
+        Filter
+      </button>
+      <a href="{% url 'maintenance:list' %}" class="btn sams-btn-secondary btn-sm px-3 d-flex align-items-center justify-content-center" style="border-radius: 8px; height: 38px; font-size: .82rem; border: 1px solid var(--sams-border);">
+        Reset
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Tickets Table Card -->
+<div class="sams-card">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-tools me-2" style="color: var(--sams-primary);"></i>Tickets Log</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="sams-table" id="ticketsTable">
+      <thead>
+        <tr>
+          <th>Ticket Number</th>
+          <th>Asset</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Technician</th>
+          <th>Raised Date</th>
+          <th>Resolved Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in tickets %}
+        <tr>
+          <td class="fw-700" style="font-size: .83rem;">
+            <a href="{% url 'maintenance:detail' ticket.id %}" class="text-decoration-none text-dark hover-primary fw-700">
+              {{ ticket.ticket_number }}
+            </a>
+          </td>
+          <td>
+            <div class="fw-600" style="font-size: .85rem;">
+              <a href="{% url 'assets:detail' ticket.asset.id %}" class="text-decoration-none text-dark hover-primary fw-700">
+                {{ ticket.asset.asset_name }}
+              </a>
+            </div>
+            <div style="font-size: .72rem; color: var(--sams-muted); font-family: monospace;">Code: {{ ticket.asset.asset_code }}</div>
+          </td>
+          <td>
+            {% if ticket.priority == 'Critical' %}
+              <span class="badge bg-danger px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Critical</span>
+            {% elif ticket.priority == 'High' %}
+              <span class="badge bg-warning text-dark px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">High</span>
+            {% elif ticket.priority == 'Medium' %}
+              <span class="badge bg-info text-dark px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Medium</span>
+            {% else %}
+              <span class="badge bg-light text-dark px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem; border: 1px solid var(--sams-border);">Low</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if ticket.status == 'Open' %}
+              <span class="badge bg-warning text-dark px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Open</span>
+            {% elif ticket.status == 'In Progress' %}
+              <span class="badge bg-primary px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">In Progress</span>
+            {% elif ticket.status == 'Resolved' %}
+              <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Resolved</span>
+            {% else %}
+              <span class="badge bg-secondary px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem;">Closed</span>
+            {% endif %}
+          </td>
+          <td style="font-size: .83rem; color: var(--sams-text);">
+            {% if ticket.technician %}
+              {{ ticket.technician.first_name }} {{ ticket.technician.last_name|default:ticket.technician.username }}
+            {% else %}
+              <span class="text-muted" style="font-style: italic;">Unassigned</span>
+            {% endif %}
+          </td>
+          <td style="font-size: .83rem; color: var(--sams-text);">{{ ticket.created_at|date:"M d, Y H:i" }}</td>
+          <td style="font-size: .83rem; color: var(--sams-muted);">{{ ticket.resolved_at|date:"M d, Y H:i"|default:"—" }}</td>
+          <td>
+            <div class="d-flex gap-1.5">
+              <a href="{% url 'maintenance:detail' ticket.id %}" class="btn btn-light btn-xs text-dark" style="border-radius: 6px; font-size: .75rem; border: 1px solid var(--sams-border);">
+                <i class="bi bi-eye"></i> View
+              </a>
+              {% if ticket.status != 'Closed' %}
+                <a href="{% url 'maintenance:update' ticket.id %}" class="btn btn-light btn-xs text-dark" style="border-radius: 6px; font-size: .75rem; border: 1px solid var(--sams-border);">
+                  <i class="bi bi-pencil"></i> Edit
+                </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-5">
+            <div style="color: var(--sams-muted);">
+              <i class="bi bi-tools" style="font-size: 2.5rem; display: block; margin-bottom: .75rem; opacity: .4;"></i>
+              No maintenance tickets found.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+  <div class="sams-card-footer d-flex justify-content-between align-items-center">
+    <div style="font-size: .8rem; color: var(--sams-muted);">
+      Showing Page {{ page_obj.number }} of {{ paginator.num_pages }}
+    </div>
+    <div class="d-flex gap-1">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if current_q %}&q={{ current_q }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_priority %}&priority={{ current_priority }}{% endif %}" class="btn btn-light btn-xs border">Prev</a>
+      {% endif %}
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if current_q %}&q={{ current_q }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_priority %}&priority={{ current_priority }}{% endif %}" class="btn btn-light btn-xs border">Next</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Manage Branches – SAMS{% endblock %}
+{% block page_title %}Branches{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center">
+  <div>
+    <h4 class="mb-0 fw-800">Manage Branches</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Define and configure branch locations of the organization.
+    </p>
+  </div>
+  <div>
+    <a href="{% url 'organizations:branch_create' %}" class="btn btn-primary-sams btn-sm">
+      <i class="bi bi-plus-lg me-1"></i> Add New Branch
+    </a>
+  </div>
+</div>
+
+<div class="sams-card">
+  <div class="sams-card-body p-0">
+    <table class="sams-table">
+      <thead>
+        <tr>
+          <th>Branch Name</th>
+          <th>Location</th>
+          <th>Timezone</th>
+          <th>Created At</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for branch in branches %}
+          <tr>
+            <td>
+              <div class="fw-700 text-primary-hover">
+                <i class="bi bi-geo-alt-fill text-muted me-2"></i>{{ branch.name }}
+              </div>
+            </td>
+            <td>{{ branch.location|default:"-" }}</td>
+            <td><code class="text-dark bg-light px-2 py-1 rounded">{{ branch.timezone }}</code></td>
+            <td>{{ branch.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="text-end">
+              <a href="{% url 'organizations:branch_edit' branch.pk %}" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'organizations:branch_delete' branch.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">
+              <i class="bi bi-geo-alt mb-3" style="font-size: 2.5rem; display: block; opacity: 0.5;"></i>
+              No branches found. Click "Add New Branch" to create one.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} – SAMS{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb mb-0" style="font-size:.82rem;">
+    <li class="breadcrumb-item"><a href="{% url 'employees:list' %}" class="text-decoration-none" style="color: var(--sams-primary);">Employees</a></li>
+    <li class="breadcrumb-item active">{{ title }}</li>
+  </ol>
+</nav>
+
+<div class="sams-card">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-person-plus-fill me-2" style="color: var(--sams-primary);"></i>{{ title }}</span>
+  </div>
+  <div class="sams-card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger py-2 px-3" style="font-size:.82rem; border-radius: 8px;">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        Please correct the errors highlighted below.
+      </div>
+      {% endif %}
+
+      <!-- Identity Section -->
+      <h6 class="fw-700 mb-3 mt-2" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Identity
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label for="{{ form.employee_id.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Employee ID <span class="text-danger">*</span></label>
+          {{ form.employee_id }}
+          {% if form.employee_id.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.employee_id.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.first_name.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">First Name <span class="text-danger">*</span></label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.last_name.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Last Name <span class="text-danger">*</span></label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Contact Section -->
+      <h6 class="fw-700 mb-3" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Contact
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label for="{{ form.email.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Email <span class="text-danger">*</span></label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.phone.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Phone</label>
+          {{ form.phone }}
+          {% if form.phone.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.phone.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Organisation Section -->
+      <h6 class="fw-700 mb-3" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Organisation
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label for="{{ form.department.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Department <span class="text-danger">*</span></label>
+          {{ form.department }}
+          {% if form.department.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.department.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.branch.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Branch <span class="text-danger">*</span></label>
+          {{ form.branch }}
+          {% if form.branch.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.branch.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.manager.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Reporting Manager</label>
+          {{ form.manager }}
+          {% if form.manager.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.manager.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Position Section -->
+      <h6 class="fw-700 mb-3" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Position
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <label for="{{ form.designation.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Designation <span class="text-danger">*</span></label>
+          {{ form.designation }}
+          {% if form.designation.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.designation.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label for="{{ form.employment_type.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Employment Type <span class="text-danger">*</span></label>
+          {{ form.employment_type }}
+          {% if form.employment_type.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.employment_type.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label for="{{ form.joining_date.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Joining Date <span class="text-danger">*</span></label>
+          {{ form.joining_date }}
+          {% if form.joining_date.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.joining_date.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label for="{{ form.status.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Status <span class="text-danger">*</span></label>
+          {{ form.status }}
+          {% if form.status.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.status.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Media & Notes Section -->
+      <h6 class="fw-700 mb-3" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Additional
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label for="{{ form.profile_photo.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Profile Photo</label>
+          {{ form.profile_photo }}
+          {% if form.profile_photo.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.profile_photo.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.notes.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Notes</label>
+          {{ form.notes }}
+          {% if form.notes.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.notes.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+        <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+        <button type="submit" class="btn btn-primary-sams btn-sm">
+          <i class="bi bi-check-lg me-1"></i> {{ submit_label }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

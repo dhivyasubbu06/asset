@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}{{ asset.asset_code }} – Asset Details – SAMS{% endblock %}
+{% block page_title %}Asset Details{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb & Actions -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0" style="font-size:.82rem;">
+      <li class="breadcrumb-item"><a href="{% url 'assets:list' %}" class="text-decoration-none" style="color: var(--sams-primary);">Asset Inventory</a></li>
+      <li class="breadcrumb-item active">{{ asset.asset_code }}</li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="{% url 'passports:passport' asset.pk %}" class="btn btn-info text-white btn-sm fw-600">
+      <i class="bi bi-file-earmark-person-fill me-1"></i> Digital Passport
+    </a>
+    <a href="{% url 'assets:edit' asset.pk %}" class="btn btn-primary-sams btn-sm">
+      <i class="bi bi-pencil me-1"></i> Edit Asset
+    </a>
+    <a href="{% url 'assets:delete' asset.pk %}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-trash me-1"></i> Delete
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left column: Main asset metrics -->
+  <div class="col-lg-4">
+    <div class="sams-card h-100">
+      <div class="sams-card-body p-4 text-center">
+        <!-- Asset Icon Box -->
+        <div class="mx-auto mb-3" style="
+          width: 72px; height: 72px; border-radius: 16px;
+          background: rgba(79,70,229,.1); color: var(--sams-primary);
+          display: flex; align-items: center; justify-content: center;
+          font-size: 2rem; box-shadow: 0 4px 12px rgba(79,70,229,.1);">
+          <i class="bi bi-cpu-fill"></i>
+        </div>
+
+        <h5 class="fw-800 mb-1">{{ asset.asset_name }}</h5>
+        <div style="font-size: .82rem; color: var(--sams-muted); font-family: monospace; font-weight: 600;">Code: {{ asset.asset_code }}</div>
+        <div class="mt-1" style="font-size: .78rem; color: var(--sams-muted);">S/N: {{ asset.serial_number }}</div>
+
+        <!-- Status Badge -->
+        <div class="mt-3">
+          {% if asset.status == 'Available' %}
+            <span class="badge bg-success px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Available</span>
+          {% elif asset.status == 'Assigned' %}
+            <span class="badge bg-primary px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Assigned</span>
+          {% elif asset.status == 'Maintenance' %}
+            <span class="badge bg-warning text-dark px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Maintenance</span>
+          {% elif asset.status == 'Lost' %}
+            <span class="badge bg-danger px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Lost</span>
+          {% elif asset.status == 'Retired' %}
+            <span class="badge bg-dark px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Retired</span>
+          {% else %}
+            <span class="badge bg-secondary px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Disposed</span>
+          {% endif %}
+        </div>
+
+        <!-- Financial Value Summary -->
+        <div class="border-top pt-3 mt-4 text-start">
+          <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Current Value</span>
+            <span class="fw-700 text-primary">${{ asset.current_value|floatformat:2 }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Purchase Cost</span>
+            <span class="fw-600" style="color: var(--sams-text);">${{ asset.purchase_cost|floatformat:2 }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Purchase Date</span>
+            <span class="fw-600" style="color: var(--sams-text);">{{ asset.purchase_date|date:"M d, Y" }}</span>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Current Location</span>
+            <span class="fw-600" style="color: var(--sams-text);">{{ asset.location.name }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column: Detailed Specs & Category Metadata -->
+  <div class="col-lg-8">
+    <!-- Spec Card -->
+    <div class="sams-card mb-4">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-info-circle-fill me-2" style="color: var(--sams-primary);"></i>Specifications</span>
+      </div>
+      <div class="sams-card-body p-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Brand</h6>
+            <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">{{ asset.brand|default:"—" }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Model Number</h6>
+            <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">{{ asset.model|default:"—" }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Classification Category</h6>
+            <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">
+              <a href="{% url 'assets:category_detail' asset.category.pk %}" class="text-decoration-none fw-600" style="color: var(--sams-primary);">
+                {{ asset.category.name }}
+              </a>
+            </p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Vendor / Supplier</h6>
+            <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">{{ asset.vendor|default:"—" }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Warranty Start Date</h6>
+            <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">{{ asset.warranty_start|date:"M d, Y"|default:"—" }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Warranty End Date</h6>
+            <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">{{ asset.warranty_end|date:"M d, Y"|default:"—" }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disposal details if disposed -->
+    {% if asset.status == 'Disposed' %}
+      <div class="sams-card mb-4 border border-danger" style="background: rgba(239, 68, 68, 0.05);">
+        <div class="sams-card-header bg-transparent">
+          <span class="sams-card-title text-danger"><i class="bi bi-trash-fill me-2"></i>Disposal Record Details</span>
+        </div>
+        <div class="sams-card-body p-4">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Disposal Price</h6>
+              <p class="mb-0 text-danger fw-600" style="font-size: .85rem;">${{ asset.disposal_price|default:"0.00" }}</p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Reason for Disposal</h6>
+              <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">{{ asset.disposal_reason|default:"No reason specified." }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Custody/Assignment Logs -->
+    <div class="sams-card">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-clock-history me-2" style="color: var(--sams-accent);"></i>Custody & Assignment History</span>
+      </div>
+      <div class="table-responsive">
+        <table class="sams-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Issued By</th>
+              <th>Issue Date</th>
+              <th>Return Due</th>
+              <th>Actual Return Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for assignment in assignments %}
+            <tr>
+              <td class="fw-600">
+                <a href="{% url 'employees:detail' assignment.assigned_to.pk %}" class="text-decoration-none" style="color: var(--sams-primary);">
+                  {{ assignment.assigned_to.full_name }}
+                </a>
+              </td>
+              <td style="font-size:.8rem; color: var(--sams-muted);">{{ assignment.assigned_by.email }}</td>
+              <td style="font-size:.8rem;">{{ assignment.issue_date|date:"M d, Y" }}</td>
+              <td style="font-size:.8rem;">{{ assignment.return_due_date|date:"M d, Y"|default:"—" }}</td>
+              <td style="font-size:.8rem;">{{ assignment.actual_return_date|date:"M d, Y"|default:"—" }}</td>
+              <td>
+                {% if assignment.status == 'active' %}
+                  <span class="badge bg-primary px-2 py-1" style="font-size: .65rem; border-radius: 4px;">Active</span>
+                {% elif assignment.status == 'returned' %}
+                  <span class="badge bg-success px-2 py-1" style="font-size: .65rem; border-radius: 4px;">Returned</span>
+                {% else %}
+                  <span class="badge bg-danger px-2 py-1" style="font-size: .65rem; border-radius: 4px;">Overdue</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-4">
+                <div style="font-size: .8rem; color: var(--sams-muted);">No assignment records found for this asset.</div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

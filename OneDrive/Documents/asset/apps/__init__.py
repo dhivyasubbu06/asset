@@ -1,0 +1,1 @@
+# SAMS Applications package namespace

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Company Settings – SAMS{% endblock %}
+{% block page_title %}Company Settings{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-center">
+  <div>
+    <h4 class="mb-0 fw-800">Company Settings</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Manage organization profile, details, branches, and departments.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'organizations:branches' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-geo-alt me-1"></i> Manage Branches
+    </a>
+    <a href="{% url 'organizations:departments' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-diagram-3 me-1"></i> Manage Departments
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Company Details & Form -->
+  <div class="col-lg-8">
+    <div class="sams-card p-4">
+      <div class="d-flex align-items-center justify-content-between mb-4 border-bottom pb-3">
+        <h5 class="mb-0 fw-700">Company Profile</h5>
+        <div>
+          {% if org.status == 'active' %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+              <span class="spinner-grow spinner-grow-sm me-1" role="status" aria-hidden="true" style="animation-duration: 2s;"></span> Active System
+            </span>
+          {% else %}
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">Inactive</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <!-- Logo display & upload -->
+          <div class="col-12">
+            <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-3 border border-dashed">
+              <div class="logo-preview-wrapper flex-shrink-0">
+                {% if org.logo %}
+                  <img src="{{ org.logo.url }}" alt="Company Logo" class="rounded-3 border" style="width: 80px; height: 80px; object-fit: contain; background: white;" />
+                {% else %}
+                  <div class="bg-secondary-subtle border text-secondary rounded-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="bi bi-building" style="font-size: 2rem;"></i>
+                  </div>
+                {% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <label class="form-label mb-1">Company Logo</label>
+                {{ form.logo }}
+                <div class="form-text text-muted" style="font-size: 0.75rem;">Upload PNG or JPG format logo. Max 2MB.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_name">Company Name</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_email">Settings Email</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_phone">Company Phone</label>
+            {{ form.phone }}
+            {{ form.phone.errors }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_status">Status</label>
+            {{ form.status }}
+            {{ form.status.errors }}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="id_address">Corporate Address</label>
+            {{ form.address }}
+            {{ form.address.errors }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_registration_number">Registration Number</label>
+            {{ form.registration_number }}
+            {{ form.registration_number.errors }}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_tax_id">Tax ID / VAT Registration</label>
+            {{ form.tax_id }}
+            {{ form.tax_id.errors }}
+          </div>
+
+          <div class="col-12 border-top pt-3 mt-4 text-end">
+            <button type="submit" class="btn btn-primary-sams px-4">
+              <i class="bi bi-check-lg me-1"></i> Save Changes
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar Info panel -->
+  <div class="col-lg-4">
+    <div class="sams-card p-4 bg-light-subtle border">
+      <h6 class="fw-700 mb-3 border-bottom pb-2">Settings Metadata</h6>
+      <ul class="list-unstyled mb-0" style="font-size: .8rem;">
+        <li class="mb-2 d-flex justify-content-between">
+          <span class="text-muted">Last Updated:</span>
+          <span class="fw-600">{{ org.updated_at|date:"Y-m-d H:i" }}</span>
+        </li>
+        <li class="mb-2 d-flex justify-content-between">
+          <span class="text-muted">Created:</span>
+          <span class="fw-600">{{ org.created_at|date:"Y-m-d H:i" }}</span>
+        </li>
+        <li class="mb-2 d-flex justify-content-between">
+          <span class="text-muted">System State:</span>
+          <span class="fw-600 text-success">Online</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

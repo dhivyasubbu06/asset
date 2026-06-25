@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} – SAMS{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb mb-0" style="font-size:.82rem;">
+    <li class="breadcrumb-item"><a href="{% url 'assets:list' %}" class="text-decoration-none" style="color: var(--sams-primary);">Asset Inventory</a></li>
+    <li class="breadcrumb-item active">{{ title }}</li>
+  </ol>
+</nav>
+
+<div class="sams-card">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-cpu-fill me-2" style="color: var(--sams-primary);"></i>{{ title }}</span>
+  </div>
+  <div class="sams-card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.errors %}
+      <div class="alert alert-danger py-2 px-3" style="font-size:.82rem; border-radius: 8px;">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        Please correct the errors highlighted below.
+      </div>
+      {% endif %}
+
+      <!-- Section: General Details -->
+      <h6 class="fw-700 mb-3 mt-2" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Asset Identity
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label for="{{ form.asset_name.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Asset Name <span class="text-danger">*</span></label>
+          {{ form.asset_name }}
+          {% if form.asset_name.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.asset_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.category.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Category <span class="text-danger">*</span></label>
+          {{ form.category }}
+          {% if form.category.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.category.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.brand.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Brand <span class="text-danger">*</span></label>
+          {{ form.brand }}
+          {% if form.brand.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.brand.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.model.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Model <span class="text-danger">*</span></label>
+          {{ form.model }}
+          {% if form.model.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.model.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.serial_number.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Serial Number <span class="text-danger">*</span></label>
+          {{ form.serial_number }}
+          {% if form.serial_number.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.serial_number.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section: Procurement & Logistics -->
+      <h6 class="fw-700 mb-3" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Procurement & Logistics
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label for="{{ form.vendor.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Vendor / Supplier</label>
+          {{ form.vendor }}
+          {% if form.vendor.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.vendor.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.location.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Location / Branch <span class="text-danger">*</span></label>
+          {{ form.location }}
+          {% if form.location.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.location.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.purchase_cost.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Purchase Cost ($) <span class="text-danger">*</span></label>
+          {{ form.purchase_cost }}
+          {% if form.purchase_cost.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.purchase_cost.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.purchase_date.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Purchase Date <span class="text-danger">*</span></label>
+          {{ form.purchase_date }}
+          {% if form.purchase_date.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.purchase_date.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Section: Warranty & Status -->
+      <h6 class="fw-700 mb-3" style="color: var(--sams-primary); font-size:.82rem; text-transform:uppercase; letter-spacing:1px;">
+        Lifecycle & Warranty
+      </h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label for="{{ form.warranty_start.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Warranty Start</label>
+          {{ form.warranty_start }}
+          {% if form.warranty_start.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.warranty_start.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.warranty_end.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Warranty End</label>
+          {{ form.warranty_end }}
+          {% if form.warranty_end.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.warranty_end.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.status.id_for_label }}" class="form-label" style="font-size:.78rem; font-weight:600;">Status <span class="text-danger">*</span></label>
+          {{ form.status }}
+          {% if form.status.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.status.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <!-- Submit / Cancel -->
+      <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+        <a href="{% url 'assets:list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+        <button type="submit" class="btn btn-primary-sams btn-sm">
+          <i class="bi bi-check-lg me-1"></i> {{ submit_label }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}System Audit Logs – SAMS{% endblock %}
+{% block page_title %}Audit Logs{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0 fw-800">System Audit Logs</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Chronological tracking of database write operations and system access logs.
+    </p>
+  </div>
+</div>
+
+<!-- Logs Table Card -->
+<div class="sams-card">
+  <div class="sams-card-header">
+    <span class="sams-card-title"><i class="bi bi-clock-history me-2" style="color: var(--sams-primary);"></i>Audit Trial</span>
+    <!-- Live Search -->
+    <div class="position-relative" style="width: 260px;">
+      <input type="text" id="logSearch" placeholder="Search logs…"
+        class="form-control form-control-sm ps-4"
+        style="border-radius: 8px; font-size: .82rem;"/>
+      <i class="bi bi-search position-absolute" style="left: .7rem; top: 50%; transform: translateY(-50%);
+        color: var(--sams-muted); font-size: .8rem; pointer-events: none;"></i>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="sams-table" id="logsTable">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Model</th>
+          <th>Record ID</th>
+          <th>Action</th>
+          <th>Performed By</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="font-size: .83rem; color: var(--sams-muted);">{{ log.created_at|date:"M d, Y H:i:s" }}</td>
+          <td class="fw-600" style="font-size: .83rem;">{{ log.target_model }}</td>
+          <td style="font-size: .83rem; font-family: monospace;">#{{ log.target_id }}</td>
+          <td>
+            {% if log.action == 'created' %}
+              <span class="badge bg-success px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem; font-weight: 600;">Created</span>
+            {% elif log.action == 'updated' %}
+              <span class="badge bg-primary px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem; font-weight: 600;">Updated</span>
+            {% else %}
+              <span class="badge bg-danger px-2.5 py-1.5" style="border-radius: 6px; font-size: .7rem; font-weight: 600;">Deleted</span>
+            {% endif %}
+          </td>
+          <td style="font-size: .83rem; color: var(--sams-muted);">{{ log.user.email|default:"System" }}</td>
+          <td style="font-size: .8rem; color: var(--sams-text); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ log.changes }}">
+            <code>{{ log.changes }}</code>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center py-5">
+            <div style="color: var(--sams-muted);">
+              <i class="bi bi-clock-history" style="font-size: 2.5rem; display: block; margin-bottom: .75rem; opacity: .4;"></i>
+              No audit logs captured.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  /* Client side live search */
+  document.getElementById('logSearch').addEventListener('input', function () {
+    const q = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#logsTable tbody tr');
+    rows.forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  });
+</script>
+{% endblock %}

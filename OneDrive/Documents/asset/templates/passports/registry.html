@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Asset Digital Passports Directory – SAMS{% endblock %}
+{% block page_title %}Digital Passports Registry{% endblock %}
+
+{% block content %}
+<!-- Page Header Description -->
+<div class="mb-4">
+  <p class="text-muted mb-0" style="font-size: .95rem;">
+    Access the unified digital passports of SAMS assets to inspect complete lifecycles, health scores, custody trails, and document repositories.
+  </p>
+</div>
+
+<!-- Search & Filtering Panel -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: var(--radius-lg); background: var(--sams-surface);">
+  <div class="card-body p-4">
+    <form method="get" action="{% url 'passports:registry' %}" class="row g-3">
+      <!-- Search Input -->
+      <div class="col-lg-4 col-md-6">
+        <label for="search" class="form-label">Search Asset</label>
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" name="search" id="search" class="form-control border-start-0" 
+                 value="{{ search }}" placeholder="Search by name, code, brand, serial...">
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="col-lg-2 col-md-6">
+        <label for="category" class="form-label">Category</label>
+        <select name="category" id="category" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Branch/Location Filter -->
+      <div class="col-lg-2 col-md-6">
+        <label for="branch" class="form-label">Branch Location</label>
+        <select name="branch" id="branch" class="form-select">
+          <option value="">All Branches</option>
+          {% for br in branches %}
+            <option value="{{ br.id }}" {% if selected_branch == br.id|stringformat:"s" %}selected{% endif %}>{{ br.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Health Rating Filter -->
+      <div class="col-lg-2 col-md-6">
+        <label for="health_status" class="form-label">Health Status</label>
+        <select name="health_status" id="health_status" class="form-select">
+          <option value="">All Health Ratings</option>
+          <option value="Excellent" {% if selected_health == "Excellent" %}selected{% endif %}>Excellent (>=80)</option>
+          <option value="Fair" {% if selected_health == "Fair" %}selected{% endif %}>Fair (50-79)</option>
+          <option value="Critical" {% if selected_health == "Critical" %}selected{% endif %}>Critical (<50)</option>
+        </select>
+      </div>
+
+      <!-- Utilization Filter -->
+      <div class="col-lg-2 col-md-6">
+        <label for="utilization_status" class="form-label">Utilization</label>
+        <select name="utilization_status" id="utilization_status" class="form-select">
+          <option value="">All Utilizations</option>
+          <option value="Optimal" {% if selected_utilization == "Optimal" %}selected{% endif %}>Optimal</option>
+          <option value="Highly Utilized" {% if selected_utilization == "Highly Utilized" %}selected{% endif %}>Highly Utilized</option>
+          <option value="Underutilized" {% if selected_utilization == "Underutilized" %}selected{% endif %}>Underutilized</option>
+          <option value="New / Ready" {% if selected_utilization == "New / Ready" %}selected{% endif %}>New / Ready</option>
+          <option value="Inactive" {% if selected_utilization == "Inactive" %}selected{% endif %}>Inactive</option>
+          <option value="Maintenance Downtime" {% if selected_utilization == "Maintenance Downtime" %}selected{% endif %}>Maintenance Downtime</option>
+        </select>
+      </div>
+
+      <!-- Actions -->
+      <div class="col-12 d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
+        <a href="{% url 'passports:registry' %}" class="btn btn-outline-secondary px-4 fw-600 border-0 btn-sm">Clear Filters</a>
+        <button type="submit" class="btn btn-primary-sams px-4 btn-sm"><i class="bi bi-funnel me-1"></i> Apply Filters</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Passport Directory Grid -->
+<div class="card border-0 shadow-sm" style="border-radius: var(--radius-lg); background: var(--sams-surface); overflow: hidden;">
+  <div class="card-body p-0">
+    {% if passports %}
+      <div class="table-responsive">
+        <table class="sams-table mb-0">
+          <thead>
+            <tr>
+              <th>Asset Code</th>
+              <th>Asset Name</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Dynamic Health Score</th>
+              <th>Duty Cycle Utilization</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pass in passports %}
+              <tr>
+                <td>
+                  <span class="badge bg-light text-dark border font-monospace py-1.5 px-2.5 fw-700" style="font-size: .8rem;">
+                    {{ pass.asset.asset_code }}
+                  </span>
+                </td>
+                <td>
+                  <div>
+                    <span class="fw-700 text-dark" style="font-size: .92rem;">{{ pass.asset.asset_name }}</span>
+                    <div style="font-size: .75rem; color: var(--sams-muted);">{{ pass.asset.brand }} · {{ pass.asset.model }}</div>
+                  </div>
+                </td>
+                <td>
+                  <span class="text-secondary" style="font-size: .85rem;">{{ pass.asset.category.name }}</span>
+                </td>
+                <td>
+                  <span style="font-size: .85rem; color: var(--sams-text);"><i class="bi bi-geo-alt-fill text-muted me-1"></i>{{ pass.asset.location.name }}</span>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-3">
+                    <!-- Progress Bar -->
+                    <div class="progress flex-grow-1" style="height: 6px; width: 80px; border-radius: 99px; background: rgba(0,0,0,0.06);">
+                      <div class="progress-bar bg-{{ pass.health_color }}" role="progressbar" 
+                           style="width: {{ pass.health_score }}%; border-radius: 99px;" 
+                           aria-valuenow="{{ pass.health_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <!-- Score Badge -->
+                    <span class="badge bg-{{ pass.health_color }} px-2 py-1" style="font-size: .72rem; min-width: 46px;">
+                      {{ pass.health_score }}% · {{ pass.health_rating }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="role-badge {{ pass.utilization_badge }}" style="font-size: .7rem; font-weight: 700;">
+                      {{ pass.utilization_status }} ({{ pass.utilization_rate }}%)
+                    </span>
+                  </div>
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'passports:passport' pass.asset.id %}" class="btn btn-primary-sams btn-sm py-1 px-3" style="font-size: .8rem;">
+                    <i class="bi bi-file-earmark-person me-1"></i> Open Passport
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <!-- Empty State -->
+      <div class="text-center py-5">
+        <div class="mb-3">
+          <i class="bi bi-file-earmark-lock text-muted" style="font-size: 3.5rem; opacity: 0.4;"></i>
+        </div>
+        <h5 class="fw-700 text-dark">No Passports Found</h5>
+        <p class="text-muted mx-auto" style="max-width: 400px; font-size: .85rem;">
+          No registered assets match your search terms or filters. Try adjusting your query parameters.
+        </p>
+        <a href="{% url 'passports:registry' %}" class="btn btn-primary-sams btn-sm mt-2 px-4">Reset Registry</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

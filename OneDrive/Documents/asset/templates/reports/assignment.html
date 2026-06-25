@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Assignment Report — SAMS{% endblock %}
+{% block page_title %}Assignment Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-0"><i class="bi bi-person-check-fill me-2" style="color:#06b6d4;"></i>{{ report_title }}</h1>
+      <p class="text-muted small mb-0">{{ total }} record{{ total|pluralize }} found</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="?{{ request.GET.urlencode }}&format=pdf" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+      <a href="?{{ request.GET.urlencode }}&format=excel" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i> Excel</a>
+      <a href="{% url 'reports:hub' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="sams-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="active"   {% if filters.status == 'active'   %}selected{% endif %}>Active</option>
+          <option value="returned" {% if filters.status == 'returned' %}selected{% endif %}>Returned</option>
+          <option value="overdue"  {% if filters.status == 'overdue'  %}selected{% endif %}>Overdue</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Date From</label>
+        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Date To</label>
+        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}">
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary-sams w-100"><i class="bi bi-funnel me-1"></i> Apply</button>
+        <a href="{% url 'reports:assignments' %}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="sams-card">
+    <div class="table-responsive">
+      <table class="sams-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Asset Code</th><th>Asset Name</th><th>Employee</th>
+            <th>Emp ID</th><th>Assigned By</th><th>Assigned Date</th>
+            <th>Due Date</th><th>Return Date</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in assignments %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td><span class="fw-semibold" style="color:var(--sams-primary);">{{ a.asset.asset_code }}</span></td>
+            <td>
+              <a href="{% url 'assets:detail' a.asset.pk %}" class="text-decoration-none fw-semibold">{{ a.asset.asset_name }}</a>
+            </td>
+            <td class="fw-semibold">{{ a.employee.first_name }} {{ a.employee.last_name }}</td>
+            <td class="text-muted small font-monospace">{{ a.employee.employee_id }}</td>
+            <td class="text-muted small">{{ a.assigned_by.email|default:"—" }}</td>
+            <td class="small">{{ a.assigned_date }}</td>
+            <td class="small text-muted">{{ a.due_date|default:"—" }}</td>
+            <td class="small text-muted">{{ a.return_date|default:"—" }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if a.status == 'active' %}bg-success-subtle text-success
+                {% elif a.status == 'returned' %}bg-secondary-subtle text-secondary
+                {% else %}bg-danger-subtle text-danger{% endif %}">
+                {{ a.status|title }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="10" class="text-center text-muted py-4">No assignments match the current filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

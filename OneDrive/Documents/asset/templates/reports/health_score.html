@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Health Score Report — SAMS{% endblock %}
+{% block page_title %}Health Score Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-0"><i class="bi bi-heart-pulse-fill me-2" style="color:#ef4444;"></i>{{ report_title }}</h1>
+      <p class="text-muted small mb-0">{{ total }} record{{ total|pluralize }} found</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="?{{ request.GET.urlencode }}&format=pdf" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+      <a href="?{{ request.GET.urlencode }}&format=excel" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i> Excel</a>
+      <a href="{% url 'reports:hub' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="sams-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Health Status</label>
+        <select name="health_status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for hs in health_statuses %}
+          <option value="{{ hs }}" {% if filters.health_status == hs %}selected{% endif %}>{{ hs }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Min Score</label>
+        <input type="number" name="min_score" min="0" max="100" class="form-control form-control-sm" value="{{ filters.min_score }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Max Score</label>
+        <input type="number" name="max_score" min="0" max="100" class="form-control form-control-sm" value="{{ filters.max_score }}">
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary-sams w-100"><i class="bi bi-funnel me-1"></i> Apply</button>
+        <a href="{% url 'reports:health_score' %}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+
+
+
+  <!-- Table -->
+  <div class="sams-card">
+    <div class="table-responsive">
+      <table class="sams-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Code</th><th>Asset Name</th><th>Category</th>
+            <th>Location</th><th>Status</th>
+            <th>Health Score</th><th>Health Status</th>
+            <th>Purchase Date</th><th>Last Calculated</th><th>Passport</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in assets %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td><span class="fw-semibold" style="color:var(--sams-primary);">{{ a.asset_code }}</span></td>
+            <td>
+              <a href="{% url 'assets:detail' a.pk %}" class="text-decoration-none fw-semibold">{{ a.asset_name }}</a>
+            </td>
+            <td class="small">{{ a.category.name }}</td>
+            <td class="small text-muted">{{ a.location.name|default:"—" }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if a.status == 'Available' %}bg-success-subtle text-success
+                {% elif a.status == 'Assigned' %}bg-primary-subtle text-primary
+                {% elif a.status == 'Maintenance' %}bg-warning-subtle text-warning
+                {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                {{ a.status }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height:6px;border-radius:99px;">
+                  <div class="progress-bar
+                    {% if a.health_score >= 80 %}bg-success
+                    {% elif a.health_score >= 60 %}bg-primary
+                    {% elif a.health_score >= 40 %}bg-warning
+                    {% else %}bg-danger{% endif %}"
+                    style="width:{{ a.health_score }}%"></div>
+                </div>
+                <span class="fw-bold small" style="min-width:28px;">{{ a.health_score }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge rounded-pill
+                {% if a.health_status == 'Excellent' %}bg-success-subtle text-success
+                {% elif a.health_status == 'Good' %}bg-primary-subtle text-primary
+                {% elif a.health_status == 'Fair' %}bg-info-subtle text-info
+                {% elif a.health_status == 'Poor' %}bg-warning-subtle text-warning
+                {% else %}bg-danger-subtle text-danger{% endif %}">
+                {{ a.health_status }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ a.purchase_date }}</td>
+            <td class="small text-muted">{{ a.last_health_calculated|date:"d M Y"|default:"—" }}</td>
+            <td>
+              <a href="{% url 'passports:passport' a.pk %}" class="btn btn-xs btn-outline-primary" style="font-size:.72rem;padding:2px 8px;border-radius:6px;">
+                <i class="bi bi-passport"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="11" class="text-center text-muted py-4">No assets match the current health filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

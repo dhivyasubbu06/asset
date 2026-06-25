@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Report — SAMS{% endblock %}
+{% block page_title %}Maintenance Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-0"><i class="bi bi-tools me-2" style="color:#f59e0b;"></i>{{ report_title }}</h1>
+      <p class="text-muted small mb-0">{{ total }} record{{ total|pluralize }} found</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="?{{ request.GET.urlencode }}&format=pdf" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+      <a href="?{{ request.GET.urlencode }}&format=excel" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i> Excel</a>
+      <a href="{% url 'reports:hub' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="sams-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="Open" {% if filters.status == 'Open' %}selected{% endif %}>Open</option>
+          <option value="In Progress" {% if filters.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+          <option value="Resolved" {% if filters.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+          <option value="Closed" {% if filters.status == 'Closed' %}selected{% endif %}>Closed</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Priority</label>
+        <select name="priority" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="Low" {% if filters.priority == 'Low' %}selected{% endif %}>Low</option>
+          <option value="Medium" {% if filters.priority == 'Medium' %}selected{% endif %}>Medium</option>
+          <option value="High" {% if filters.priority == 'High' %}selected{% endif %}>High</option>
+          <option value="Critical" {% if filters.priority == 'Critical' %}selected{% endif %}>Critical</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Date From</label>
+        <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Date To</label>
+        <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary-sams w-100"><i class="bi bi-funnel me-1"></i> Apply</button>
+        <a href="{% url 'reports:maintenance' %}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="sams-card">
+    <div class="table-responsive">
+      <table class="sams-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Ticket No.</th><th>Asset</th><th>Category</th>
+            <th>Priority</th><th>Status</th><th>Technician</th>
+            <th>Raised</th><th>Resolved</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td><span class="fw-semibold" style="color:var(--sams-primary);">{{ t.ticket_number }}</span></td>
+            <td>
+              <a href="{% url 'maintenance:detail' t.pk %}" class="text-decoration-none fw-semibold small">{{ t.asset.asset_name }}</a>
+              <div class="text-muted" style="font-size:.72rem;">{{ t.asset.asset_code }}</div>
+            </td>
+            <td class="small">{{ t.asset.category.name }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if t.priority == 'Critical' %}bg-danger-subtle text-danger
+                {% elif t.priority == 'High' %}bg-warning-subtle text-warning
+                {% elif t.priority == 'Medium' %}bg-primary-subtle text-primary
+                {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                {{ t.priority }}
+              </span>
+            </td>
+            <td>
+              <span class="badge rounded-pill
+                {% if t.status == 'Open' %}bg-danger-subtle text-danger
+                {% elif t.status == 'In Progress' %}bg-warning-subtle text-warning
+                {% elif t.status == 'Resolved' %}bg-success-subtle text-success
+                {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                {{ t.status }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ t.technician.email|default:"—" }}</td>
+            <td class="small">{{ t.created_at|date:"d M Y" }}</td>
+            <td class="small text-muted">{{ t.resolved_at|date:"d M Y"|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="text-center text-muted py-4">No tickets match the current filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Custody Details — {{ assignment.asset.asset_code }} – SAMS{% endblock %}
+{% block page_title %}Custody Assignment Details{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'assignments:list' %}" class="text-decoration-none text-dark hover-primary fw-600 d-inline-flex align-items-center" style="font-size: .85rem;">
+    <i class="bi bi-arrow-left me-1.5"></i>Back to Custody Ledger
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Custody Overview -->
+  <div class="col-lg-8">
+    <div class="sams-card mb-4">
+      <div class="sams-card-header d-flex justify-content-between align-items-center">
+        <span class="sams-card-title"><i class="bi bi-card-checklist me-2 text-primary"></i>Handover Overview</span>
+        <div>
+          {% if assignment.status == 'active' %}
+            <span class="badge bg-primary px-3 py-2" style="border-radius: 8px; font-size: .75rem;">Active Custody</span>
+          {% elif assignment.status == 'returned' %}
+            <span class="badge bg-success px-3 py-2" style="border-radius: 8px; font-size: .75rem;">Returned</span>
+          {% else %}
+            <span class="badge bg-danger px-3 py-2" style="border-radius: 8px; font-size: .75rem;">Overdue</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="row g-4 mb-4">
+          <div class="col-sm-6">
+            <div class="text-muted" style="font-size: .75rem; text-transform: uppercase; letter-spacing: 0.5px;">Assigned Date</div>
+            <div class="fw-700 mt-1" style="font-size: 1rem; color: var(--sams-text);">{{ assignment.assigned_date|date:"F d, Y" }}</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted" style="font-size: .75rem; text-transform: uppercase; letter-spacing: 0.5px;">Target Return Date</div>
+            <div class="fw-700 mt-1" style="font-size: 1rem; color: var(--sams-text);">{{ assignment.due_date|date:"F d, Y"|default:"Indefinite / Permanent" }}</div>
+          </div>
+          {% if assignment.return_date %}
+          <div class="col-sm-6">
+            <div class="text-muted" style="font-size: .75rem; text-transform: uppercase; letter-spacing: 0.5px;">Actual Return Date</div>
+            <div class="fw-700 mt-1 text-success" style="font-size: 1rem;">{{ assignment.return_date|date:"F d, Y" }}</div>
+          </div>
+          {% endif %}
+          <div class="col-sm-6">
+            <div class="text-muted" style="font-size: .75rem; text-transform: uppercase; letter-spacing: 0.5px;">Authorized By</div>
+            <div class="fw-700 mt-1" style="font-size: 1rem; color: var(--sams-text);">{{ assignment.assigned_by.first_name }} {{ assignment.assigned_by.last_name }}</div>
+          </div>
+        </div>
+
+        {% if assignment.remarks %}
+        <div class="border-top pt-4">
+          <h6 class="fw-700 mb-2">Remarks & Notes</h6>
+          <div class="p-3 bg-light" style="border-radius: 8px; font-size: .85rem; font-family: inherit; white-space: pre-wrap; color: var(--sams-text); border: 1px solid var(--sams-border);">
+            {{ assignment.remarks }}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick actions -->
+        {% if assignment.status == 'active' %}
+        <div class="border-top pt-4 mt-4 d-flex gap-2">
+          <a href="{% url 'assignments:return' assignment.pk %}" class="btn btn-success text-white px-4 fw-600" style="border-radius: 8px; font-size: .82rem;">
+            <i class="bi bi-arrow-left-right me-1.5"></i>Return Asset
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Asset and Employee Profiles -->
+  <div class="col-lg-4">
+    <!-- Asset Summary Profile -->
+    <div class="sams-card mb-4">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-laptop me-2 text-primary"></i>Asset Profile</span>
+      </div>
+      <div class="p-3 text-center border-bottom bg-light">
+        <h5 class="fw-800 mb-1" style="color: var(--sams-text);">{{ assignment.asset.asset_name }}</h5>
+        <span class="badge bg-secondary px-2.5 py-1" style="border-radius: 6px; font-family: monospace; font-size: .75rem;">{{ assignment.asset.asset_code }}</span>
+      </div>
+      <div class="p-3">
+        <table class="table table-borderless table-sm mb-0" style="font-size: .82rem;">
+          <tbody>
+            <tr>
+              <td class="text-muted ps-0">Category</td>
+              <td class="text-end fw-600">{{ assignment.asset.category.name }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted ps-0">Brand / Model</td>
+              <td class="text-end fw-600">{{ assignment.asset.brand }} / {{ assignment.asset.model }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted ps-0">Serial Number</td>
+              <td class="text-end fw-600" style="font-family: monospace;">{{ assignment.asset.serial_number }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted ps-0">Location</td>
+              <td class="text-end fw-600">{{ assignment.asset.location.name }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="text-center mt-3 pt-3 border-top">
+          <a href="{% url 'assets:detail' assignment.asset.id %}" class="btn btn-outline-dark btn-xs w-100 py-2 fw-600" style="border-radius: 6px; font-size: .75rem;">
+            View Asset Ledger
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee Summary Profile -->
+    <div class="sams-card">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-person me-2 text-primary"></i>Assignee Profile</span>
+      </div>
+      <div class="p-3 text-center border-bottom bg-light">
+        <h5 class="fw-800 mb-1" style="color: var(--sams-text);">{{ assignment.employee.first_name }} {{ assignment.employee.last_name }}</h5>
+        <span class="text-muted" style="font-size: .8rem;">{{ assignment.employee.designation }}</span>
+      </div>
+      <div class="p-3">
+        <table class="table table-borderless table-sm mb-0" style="font-size: .82rem;">
+          <tbody>
+            <tr>
+              <td class="text-muted ps-0">Staff ID</td>
+              <td class="text-end fw-600">{{ assignment.employee.employee_id }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted ps-0">Department</td>
+              <td class="text-end fw-600">{{ assignment.employee.department.name|default:"—" }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted ps-0">Branch</td>
+              <td class="text-end fw-600">{{ assignment.employee.branch.name }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted ps-0">Email</td>
+              <td class="text-end fw-600">{{ assignment.employee.email }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="text-center mt-3 pt-3 border-top">
+          <a href="{% url 'employees:detail' assignment.employee.id %}" class="btn btn-outline-dark btn-xs w-100 py-2 fw-600" style="border-radius: 6px; font-size: .75rem;">
+            View Employee Profile
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
