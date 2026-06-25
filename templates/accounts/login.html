@@ -1,0 +1,532 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Sign in to SAMS – Smart Asset Management System"/>
+  <title>Sign In – SAMS</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --sams-primary:      #4f46e5;
+      --sams-primary-dark: #3730a3;
+      --sams-accent:       #06b6d4;
+      --sams-surface:      #ffffff;
+      --sams-bg:           #f1f5f9;
+      --sams-border:       #e2e8f0;
+      --sams-text:         #0f172a;
+      --sams-muted:        #64748b;
+      --radius-md:         10px;
+      --radius-lg:         16px;
+      --radius-xl:         24px;
+      --shadow-xl:         0 20px 60px rgba(0,0,0,.12);
+    }
+    [data-bs-theme="dark"] {
+      --sams-surface: #1a1833;
+      --sams-bg:      #0f0e1a;
+      --sams-border:  #2d2b52;
+      --sams-text:    #e2e8f0;
+      --sams-muted:   #94a3b8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--sams-bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      margin: 0;
+      transition: background .3s, color .3s;
+    }
+
+    /* ── Left decorative panel ───────────────────── */
+    .auth-panel-left {
+      flex: 0 0 50%;
+      background: linear-gradient(145deg, #1e1b4b 0%, #312e81 40%, #4f46e5 70%, #06b6d4 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 3rem;
+      overflow: hidden;
+    }
+
+    .auth-panel-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Floating shapes */
+    .auth-shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .auth-shape.s1 { width:320px; height:320px; top:-80px; right:-80px; }
+    .auth-shape.s2 { width:200px; height:200px; bottom:60px; left:-60px; }
+    .auth-shape.s3 { width:100px; height:100px; bottom:200px; right:80px; background:rgba(6,182,212,0.15); }
+
+    .auth-left-content { position: relative; z-index: 1; text-align: center; color: white; }
+
+    .auth-brand-icon {
+      width: 72px; height: 72px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 1.5rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .auth-headline {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .auth-sub {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.7;
+      max-width: 340px;
+      margin: 0 auto 2.5rem;
+    }
+
+    /* Stats row on left panel */
+    .auth-stats {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+
+    .auth-stat {
+      text-align: center;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.5rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .auth-stat-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: white;
+      line-height: 1;
+    }
+
+    .auth-stat-lbl {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 0.25rem;
+    }
+
+    /* ── Right form panel ────────────────────────── */
+    .auth-panel-right {
+      flex: 0 0 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      background: var(--sams-surface);
+    }
+
+    .auth-form-wrap {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .auth-form-header { margin-bottom: 2rem; }
+
+    .auth-form-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--sams-text);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-form-sub {
+      font-size: 0.88rem;
+      color: var(--sams-muted);
+    }
+
+    /* Input groups */
+    .input-group-sams {
+      position: relative;
+      margin-bottom: 1.1rem;
+    }
+
+    .input-group-sams label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--sams-text);
+      margin-bottom: 0.4rem;
+    }
+
+    .input-icon-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--sams-muted);
+      font-size: 1rem;
+      pointer-events: none;
+      transition: color .2s;
+    }
+
+    .input-icon-wrap input {
+      width: 100%;
+      padding: 0.7rem 0.9rem 0.7rem 2.6rem;
+      border: 1.5px solid var(--sams-border);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      background: var(--sams-bg);
+      color: var(--sams-text);
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      outline: none;
+    }
+
+    .input-icon-wrap input:focus {
+      border-color: var(--sams-primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+      background: var(--sams-surface);
+    }
+
+    .input-icon-wrap input:focus + .input-icon,
+    .input-icon-wrap:focus-within .input-icon {
+      color: var(--sams-primary);
+    }
+
+    /* Password toggle */
+    .toggle-password {
+      position: absolute;
+      right: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--sams-muted);
+      cursor: pointer;
+      padding: 0;
+      font-size: 1rem;
+      transition: color .2s;
+    }
+    .toggle-password:hover { color: var(--sams-primary); }
+
+    /* Submit button */
+    .btn-auth {
+      width: 100%;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, var(--sams-primary), var(--sams-primary-dark));
+      border: none;
+      border-radius: var(--radius-md);
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all .2s;
+      box-shadow: 0 4px 14px rgba(79,70,229,.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn-auth:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(79,70,229,.45);
+    }
+
+    .btn-auth:active { transform: translateY(0); }
+
+    /* Error banner */
+    .auth-error {
+      background: rgba(239,68,68,.08);
+      border: 1px solid rgba(239,68,68,.25);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      color: #ef4444;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Remember + Forgot row */
+    .auth-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+
+    .auth-meta label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--sams-text);
+      cursor: pointer;
+    }
+
+    .auth-meta a {
+      font-size: 0.82rem;
+      color: var(--sams-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .auth-meta a:hover { text-decoration: underline; }
+
+    /* Divider */
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+      color: var(--sams-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--sams-border);
+    }
+
+    /* Theme toggle top-right */
+    .theme-btn-float {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      width: 40px; height: 40px;
+      border: 1.5px solid var(--sams-border);
+      border-radius: var(--radius-md);
+      background: var(--sams-surface);
+      color: var(--sams-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all .2s;
+      z-index: 100;
+    }
+    .theme-btn-float:hover { color: var(--sams-primary); border-color: var(--sams-primary); }
+
+    @media (max-width: 768px) {
+      .auth-panel-left { display: none; }
+      .auth-panel-right { flex: 0 0 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Theme toggle floating button -->
+  <button class="theme-btn-float" id="theme-toggle" title="Toggle theme">
+    <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
+  </button>
+
+  <!-- Left decorative panel -->
+  <div class="auth-panel-left">
+    <div class="auth-shape s1"></div>
+    <div class="auth-shape s2"></div>
+    <div class="auth-shape s3"></div>
+
+    <div class="auth-left-content">
+      <div class="auth-brand-icon"><i class="bi bi-layers-half"></i></div>
+      <h1 class="auth-headline">Smart Asset<br>Management System</h1>
+      <p class="auth-sub">
+        Track, manage, and optimise your organisation's physical and digital
+        assets from a single, powerful platform.
+      </p>
+
+      <div class="auth-stats">
+        <div class="auth-stat">
+          <div class="auth-stat-val">100%</div>
+          <div class="auth-stat-lbl">Visibility</div>
+        </div>
+        <div class="auth-stat">
+          <div class="auth-stat-val">Real-time</div>
+          <div class="auth-stat-lbl">Tracking</div>
+        </div>
+        <div class="auth-stat">
+          <div class="auth-stat-val">RBAC</div>
+          <div class="auth-stat-lbl">Security</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-panel-right">
+    <div class="auth-form-wrap">
+      <div class="auth-form-header">
+        <h2 class="auth-form-title">Welcome back 👋</h2>
+        <p class="auth-form-sub">Sign in to your SAMS account to continue.</p>
+      </div>
+
+      <!-- Error display -->
+      {% if form.non_field_errors %}
+      <div class="auth-error" role="alert">
+        <i class="bi bi-x-circle-fill"></i>
+        {{ form.non_field_errors|join:" " }}
+      </div>
+      {% endif %}
+
+      {% if error %}
+      <div class="auth-error" role="alert">
+        <i class="bi bi-x-circle-fill"></i>{{ error }}
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'accounts:login' %}" novalidate autocomplete="on" id="login-form">
+        {% csrf_token %}
+        {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}"/>
+        {% endif %}
+
+        <!-- Email -->
+        <div class="input-group-sams">
+          <label for="id_username">Email Address</label>
+          <div class="input-icon-wrap">
+            <input
+              type="email"
+              id="id_username"
+              name="username"
+              value="{{ form.username.value|default:'' }}"
+              autocomplete="email"
+              placeholder="you@company.com"
+              required
+              aria-describedby="email-help"
+            />
+            <i class="bi bi-envelope-fill input-icon"></i>
+          </div>
+          {% if form.username.errors %}
+          <div class="text-danger mt-1" style="font-size:.78rem;">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ form.username.errors|join:" " }}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Password -->
+        <div class="input-group-sams">
+          <label for="id_password">Password</label>
+          <div class="input-icon-wrap">
+            <input
+              type="password"
+              id="id_password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              required
+            />
+            <i class="bi bi-lock-fill input-icon"></i>
+            <button type="button" class="toggle-password" id="togglePwd" aria-label="Show/hide password">
+              <i class="bi bi-eye-fill" id="togglePwdIcon"></i>
+            </button>
+          </div>
+          {% if form.password.errors %}
+          <div class="text-danger mt-1" style="font-size:.78rem;">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ form.password.errors|join:" " }}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Remember me + Forgot password -->
+        <div class="auth-meta">
+          <label>
+            <input type="checkbox" name="remember_me" id="id_remember_me"
+              {% if form.remember_me.value %}checked{% endif %} />
+            Remember me for 14 days
+          </label>
+          <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-auth" id="submit-btn">
+          <i class="bi bi-box-arrow-in-right"></i>
+          <span>Sign In</span>
+        </button>
+      </form>
+
+      <!-- Footer note -->
+      <p class="text-center mt-4" style="font-size:.78rem; color:var(--sams-muted);">
+        Secured with role-based access control &amp; encrypted sessions.<br/>
+        <i class="bi bi-shield-check-fill text-success me-1"></i>SAMS v1.0
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    /* Theme toggle */
+    const html = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const icon   = document.getElementById('theme-icon');
+    const saved  = localStorage.getItem('sams-theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+    function applyTheme(t) {
+      html.setAttribute('data-bs-theme', t);
+      icon.className = t === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+      localStorage.setItem('sams-theme', t);
+    }
+    applyTheme(saved);
+    toggle.addEventListener('click', () =>
+      applyTheme(html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark'));
+
+    /* Password visibility toggle */
+    document.getElementById('togglePwd').addEventListener('click', function () {
+      const pwd  = document.getElementById('id_password');
+      const icon = document.getElementById('togglePwdIcon');
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        icon.className = 'bi bi-eye-slash-fill';
+      } else {
+        pwd.type = 'password';
+        icon.className = 'bi bi-eye-fill';
+      }
+    });
+
+    /* Loading state on submit */
+    document.getElementById('login-form').addEventListener('submit', function () {
+      const btn  = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Signing in…';
+    });
+  </script>
+</body>
+</html>

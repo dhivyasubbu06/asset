@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Initiate Transfer – SAMS{% endblock %}
+{% block page_title %}Initiate Transfer{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0 fw-800">Initiate Asset Transfer</h4>
+    <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+      Transfer custody of an asset from one employee to another.
+    </p>
+  </div>
+  <a href="{% url 'transfers:list' %}" class="btn btn-outline-dark btn-sm px-3 d-inline-flex align-items-center" style="border-radius: 8px; font-size: .82rem;">
+    <i class="bi bi-arrow-left me-1"></i>Back to Transfers
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="sams-card">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-arrow-left-right me-2" style="color: var(--sams-primary);"></i>Transfer Details</span>
+      </div>
+      <div class="p-4">
+        <!-- Non-field errors -->
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 px-3 mb-4" style="border-radius: 8px; font-size: .83rem;">
+          {% for error in form.non_field_errors %}
+            <div><i class="bi bi-exclamation-triangle me-1"></i>{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- Asset Selection -->
+          <div class="mb-4">
+            <label for="id_asset" class="form-label fw-600" style="font-size: .83rem;">
+              Asset <span class="text-danger">*</span>
+            </label>
+            {{ form.asset }}
+            {% if form.asset.help_text %}
+              <div class="form-text" style="font-size: .75rem;">{{ form.asset.help_text }}</div>
+            {% endif %}
+            {% if form.asset.errors %}
+              <div class="text-danger mt-1" style="font-size: .78rem;">{{ form.asset.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- From Employee (auto-filled) -->
+          <div class="mb-4">
+            <label for="id_from_employee" class="form-label fw-600" style="font-size: .83rem;">
+              From Employee (Current Custodian) <span class="text-danger">*</span>
+            </label>
+            {{ form.from_employee }}
+            <div class="form-text" style="font-size: .75rem;">
+              <i class="bi bi-info-circle me-1"></i>Auto-populated when you select an asset. You may also choose manually.
+            </div>
+            {% if form.from_employee.errors %}
+              <div class="text-danger mt-1" style="font-size: .78rem;">{{ form.from_employee.errors.0 }}</div>
+            {% endif %}
+            <!-- Loading indicator for AJAX -->
+            <div id="custodian-loading" class="d-none mt-1" style="font-size: .78rem; color: var(--sams-primary);">
+              <span class="spinner-border spinner-border-sm me-1"></span>Looking up current custodian...
+            </div>
+          </div>
+
+          <!-- To Employee -->
+          <div class="mb-4">
+            <label for="id_to_employee" class="form-label fw-600" style="font-size: .83rem;">
+              To Employee (Receiving) <span class="text-danger">*</span>
+            </label>
+            {{ form.to_employee }}
+            {% if form.to_employee.help_text %}
+              <div class="form-text" style="font-size: .75rem;">{{ form.to_employee.help_text }}</div>
+            {% endif %}
+            {% if form.to_employee.errors %}
+              <div class="text-danger mt-1" style="font-size: .78rem;">{{ form.to_employee.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Transfer Date -->
+          <div class="mb-4">
+            <label for="id_transfer_date" class="form-label fw-600" style="font-size: .83rem;">
+              Transfer Date <span class="text-danger">*</span>
+            </label>
+            {{ form.transfer_date }}
+            {% if form.transfer_date.errors %}
+              <div class="text-danger mt-1" style="font-size: .78rem;">{{ form.transfer_date.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <!-- Remarks -->
+          <div class="mb-4">
+            <label for="id_remarks" class="form-label fw-600" style="font-size: .83rem;">Remarks</label>
+            {{ form.remarks }}
+          </div>
+
+          <!-- Submit -->
+          <div class="d-flex gap-2 pt-2">
+            <button type="submit" class="btn btn-primary px-4 fw-600" style="border-radius: 8px; font-size: .85rem;">
+              <i class="bi bi-arrow-left-right me-1"></i>Transfer Asset
+            </button>
+            <a href="{% url 'transfers:list' %}" class="btn btn-outline-secondary px-4" style="border-radius: 8px; font-size: .85rem;">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AJAX: Auto-populate from_employee when asset changes -->
+<script>
+(function() {
+  const assetSelect = document.getElementById('id_asset');
+  const fromSelect = document.getElementById('id_from_employee');
+  const loading = document.getElementById('custodian-loading');
+
+  if (!assetSelect || !fromSelect) return;
+
+  assetSelect.addEventListener('change', function() {
+    const assetId = this.value;
+    if (!assetId) {
+      fromSelect.value = '';
+      return;
+    }
+
+    loading.classList.remove('d-none');
+
+    fetch(`/transfers/api/asset-custodian/${assetId}/`)
+      .then(response => response.json())
+      .then(data => {
+        loading.classList.add('d-none');
+        if (data.employee_id) {
+          // Try to select the matching option
+          const options = fromSelect.options;
+          for (let i = 0; i < options.length; i++) {
+            if (options[i].value === data.employee_id) {
+              fromSelect.value = data.employee_id;
+              break;
+            }
+          }
+        }
+      })
+      .catch(() => {
+        loading.classList.add('d-none');
+      });
+  });
+})();
+</script>
+{% endblock %}

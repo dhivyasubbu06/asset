@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}My Profile – SAMS{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <!-- ── Left: Avatar & summary card ─────────────────────────── -->
+  <div class="col-lg-4">
+
+    <!-- Avatar card -->
+    <div class="sams-card text-center mb-4">
+      <div class="sams-card-body py-4">
+        <!-- Avatar circle with initials -->
+        <div class="mx-auto mb-3" style="
+          width:90px; height:90px; border-radius:50%;
+          background:linear-gradient(135deg,var(--sams-primary),var(--sams-accent));
+          display:flex; align-items:center; justify-content:center;
+          font-size:2rem; font-weight:800; color:white;
+          box-shadow:0 8px 24px rgba(79,70,229,.35);
+          position:relative;">
+          {% if profile.avatar %}
+            <img src="{{ profile.avatar.url }}" alt="Avatar"
+              style="width:90px;height:90px;border-radius:50%;object-fit:cover;"/>
+          {% else %}
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          {% endif %}
+          <!-- Online dot -->
+          <span style="position:absolute;bottom:4px;right:4px;
+            width:16px;height:16px;background:#10b981;border-radius:50%;
+            border:2px solid var(--sams-surface);"></span>
+        </div>
+
+        <h5 class="mb-1 fw-700" style="font-size:1.1rem;">{{ user.full_name }}</h5>
+        <p class="mb-2" style="font-size:.82rem;color:var(--sams-muted);">{{ user.email }}</p>
+
+        <!-- Role badge -->
+        {% if user.role %}
+        <span class="role-badge role-{{ user.role.code|lower|cut:'_' }} mb-3 d-inline-block">
+          <i class="bi bi-shield-fill-check"></i> {{ user.role.name }}
+        </span>
+        {% endif %}
+
+        <div class="border-top pt-3 mt-2">
+          <div class="row text-center g-0">
+            <div class="col-6 border-end">
+              <div style="font-size:1.2rem;font-weight:800;color:var(--sams-primary);">
+                {{ user.date_joined|date:"Y" }}
+              </div>
+              <div style="font-size:.7rem;color:var(--sams-muted);text-transform:uppercase;letter-spacing:.06em;">Member Since</div>
+            </div>
+            <div class="col-6">
+              <div style="font-size:1.2rem;font-weight:800;color:var(--sams-accent);">
+                {{ user.is_active|yesno:"Active,Inactive" }}
+              </div>
+              <div style="font-size:.7rem;color:var(--sams-muted);text-transform:uppercase;letter-spacing:.06em;">Status</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick links card -->
+    <div class="sams-card">
+      <div class="sams-card-header"><span class="sams-card-title">Quick Actions</span></div>
+      <div class="sams-card-body p-0">
+        <a href="{% url 'accounts:change_password' %}" class="d-flex align-items-center gap-3 px-4 py-3
+           text-decoration-none border-bottom" style="color:var(--sams-text); transition:.2s;"
+           onmouseover="this.style.background='rgba(79,70,229,.05)'" onmouseout="this.style.background=''">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(79,70,229,.1);
+            display:flex;align-items:center;justify-content:center;color:var(--sams-primary);">
+            <i class="bi bi-key-fill"></i>
+          </div>
+          <div>
+            <div style="font-size:.85rem;font-weight:600;">Change Password</div>
+            <div style="font-size:.75rem;color:var(--sams-muted);">Update your security credentials</div>
+          </div>
+          <i class="bi bi-chevron-right ms-auto" style="color:var(--sams-muted);font-size:.75rem;"></i>
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="d-flex align-items-center gap-3 px-4 py-3 w-100
+             border-0 bg-transparent text-start" style="color:var(--sams-text); transition:.2s; cursor:pointer;"
+             onmouseover="this.style.background='rgba(239,68,68,.05)'" onmouseout="this.style.background=''">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(239,68,68,.1);
+              display:flex;align-items:center;justify-content:center;color:#ef4444;">
+              <i class="bi bi-box-arrow-right"></i>
+            </div>
+            <div>
+              <div style="font-size:.85rem;font-weight:600;color:#ef4444;">Sign Out</div>
+              <div style="font-size:.75rem;color:var(--sams-muted);">End your current session</div>
+            </div>
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Right: Edit forms ─────────────────────────────────── -->
+  <div class="col-lg-8">
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      <!-- Personal Information Card -->
+      <div class="sams-card mb-4">
+        <div class="sams-card-header">
+          <span class="sams-card-title"><i class="bi bi-person-fill me-2 text-primary"></i>Personal Information</span>
+        </div>
+        <div class="sams-card-body">
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label for="{{ user_form.first_name.id_for_label }}" class="form-label">
+                First Name
+              </label>
+              {{ user_form.first_name }}
+              {% if user_form.first_name.errors %}
+              <div class="text-danger mt-1" style="font-size:.78rem;">{{ user_form.first_name.errors|join:" " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label for="{{ user_form.last_name.id_for_label }}" class="form-label">
+                Last Name
+              </label>
+              {{ user_form.last_name }}
+              {% if user_form.last_name.errors %}
+              <div class="text-danger mt-1" style="font-size:.78rem;">{{ user_form.last_name.errors|join:" " }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Read-only email -->
+            <div class="col-md-6">
+              <label class="form-label">Email Address
+                <span class="ms-1 text-muted" style="font-size:.72rem;">(cannot be changed)</span>
+              </label>
+              <input type="email" class="form-control" value="{{ user.email }}" disabled readonly/>
+            </div>
+
+            <!-- Read-only role -->
+            <div class="col-md-6">
+              <label class="form-label">Assigned Role</label>
+              <input type="text" class="form-control"
+                value="{{ user.role.name|default:'No Role Assigned' }}" disabled readonly/>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Details Card -->
+      <div class="sams-card mb-4">
+        <div class="sams-card-header">
+          <span class="sams-card-title"><i class="bi bi-person-vcard-fill me-2" style="color:var(--sams-accent);"></i>Profile Details</span>
+        </div>
+        <div class="sams-card-body">
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label for="{{ profile_form.phone_number.id_for_label }}" class="form-label">Phone Number</label>
+              {{ profile_form.phone_number }}
+              {% if profile_form.phone_number.errors %}
+              <div class="text-danger mt-1" style="font-size:.78rem;">{{ profile_form.phone_number.errors|join:" " }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label for="{{ profile_form.avatar.id_for_label }}" class="form-label">Profile Picture</label>
+              {{ profile_form.avatar }}
+              {% if profile.avatar %}
+              <div class="mt-1" style="font-size:.75rem;color:var(--sams-muted);">
+                Current: <a href="{{ profile.avatar.url }}" target="_blank">view current avatar</a>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="col-12">
+              <label for="{{ profile_form.bio.id_for_label }}" class="form-label">Bio</label>
+              {{ profile_form.bio }}
+            </div>
+
+            <!-- Dark Mode Toggle -->
+            <div class="col-12">
+              <div class="d-flex align-items-center justify-content-between p-3 rounded-3"
+                style="background:rgba(79,70,229,.05); border:1px solid rgba(79,70,229,.12);">
+                <div>
+                  <div style="font-size:.88rem;font-weight:600;">Dark Mode</div>
+                  <div style="font-size:.78rem;color:var(--sams-muted);">Switch to a darker interface theme</div>
+                </div>
+                <div class="form-check form-switch mb-0">
+                  {{ profile_form.dark_mode }}
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Save button -->
+      <div class="d-flex justify-content-end gap-2">
+        <a href="{% url 'dashboard:dashboard' %}" class="btn btn-outline-secondary px-4" style="border-radius:10px;">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-primary-sams px-5" style="
+          background:linear-gradient(135deg,var(--sams-primary),var(--sams-primary-dark));
+          border:none; color:white; font-weight:600; border-radius:10px; padding:.65rem 2rem;
+          box-shadow:0 4px 14px rgba(79,70,229,.35); transition:all .2s;">
+          <i class="bi bi-check-lg me-2"></i>Save Changes
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}

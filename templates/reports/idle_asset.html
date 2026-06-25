@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Idle Asset Report — SAMS{% endblock %}
+{% block page_title %}Idle Asset Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-0"><i class="bi bi-hourglass-split me-2" style="color:#8b5cf6;"></i>{{ report_title }}</h1>
+      <p class="text-muted small mb-0">{{ total }} record{{ total|pluralize }} found
+        — Estimated savings: <span class="fw-bold text-success">₹{{ total_savings|floatformat:0 }}</span>
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="?{{ request.GET.urlencode }}&format=pdf" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+      <a href="?{{ request.GET.urlencode }}&format=excel" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel me-1"></i> Excel</a>
+      <a href="{% url 'reports:hub' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="sams-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Utilization Tier</label>
+        <select name="tier" class="form-select form-select-sm">
+          <option value="">All Tiers</option>
+          {% for t in tier_choices %}
+          <option value="{{ t }}" {% if filters.tier == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary-sams w-100"><i class="bi bi-funnel me-1"></i> Apply</button>
+        <a href="{% url 'reports:idle_assets' %}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tier Legend -->
+  <div class="d-flex gap-3 flex-wrap mb-4">
+    <div class="d-flex align-items-center gap-2">
+      <div style="width:12px;height:12px;border-radius:50%;background:#10b981;"></div>
+      <span class="small fw-semibold">Active (0–30 days)</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <div style="width:12px;height:12px;border-radius:50%;background:#3b82f6;"></div>
+      <span class="small fw-semibold">Low Usage (31–60 days)</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <div style="width:12px;height:12px;border-radius:50%;background:#f59e0b;"></div>
+      <span class="small fw-semibold">Idle (61–90 days)</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <div style="width:12px;height:12px;border-radius:50%;background:#ef4444;"></div>
+      <span class="small fw-semibold">Unused (90+ days)</span>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="sams-card">
+    <div class="table-responsive">
+      <table class="sams-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Code</th><th>Asset Name</th><th>Category</th>
+            <th>Location</th><th>Asset Status</th>
+            <th>Idle Days</th><th>Tier</th>
+            <th>Est. Savings (₹)</th><th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in idle_data %}
+          {% with a=item.asset %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td><span class="fw-semibold" style="color:var(--sams-primary);">{{ a.asset_code }}</span></td>
+            <td>
+              <a href="{% url 'assets:detail' a.pk %}" class="text-decoration-none fw-semibold">{{ a.asset_name }}</a>
+            </td>
+            <td class="small">{{ a.category.name }}</td>
+            <td class="small text-muted">{{ a.location.name|default:"—" }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if a.status == 'Available' %}bg-success-subtle text-success
+                {% elif a.status == 'Assigned' %}bg-primary-subtle text-primary
+                {% elif a.status == 'Maintenance' %}bg-warning-subtle text-warning
+                {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                {{ a.status }}
+              </span>
+            </td>
+            <td class="fw-bold
+              {% if item.idle_days > 90 %}text-danger
+              {% elif item.idle_days > 60 %}text-warning
+              {% elif item.idle_days > 30 %}text-primary
+              {% else %}text-success{% endif %}">
+              {{ item.idle_days }}d
+            </td>
+            <td>
+              <span class="{{ item.badge_class }} badge rounded-pill">{{ item.tier }}</span>
+            </td>
+            <td class="fw-semibold text-success small">
+              {% if item.estimated_savings > 0 %}₹{{ item.estimated_savings|floatformat:0 }}{% else %}—{% endif %}
+            </td>
+            <td class="small text-muted" style="max-width:220px;">{{ item.recommendation }}</td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr><td colspan="10" class="text-center text-muted py-4">No assets match the current tier filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}User Details – SAMS{% endblock %}
+{% block page_title %}User Details{% endblock %}
+
+{% block content %}
+<!-- Back link and Page header -->
+<div class="mb-4">
+  <a href="{% url 'accounts:user_management' %}" class="text-decoration-none text-muted" style="font-size: .85rem; font-weight: 600;">
+    <i class="bi bi-arrow-left me-2"></i>Back to Users
+  </a>
+  <h4 class="mb-0 mt-2 fw-800">Account details for {{ target_user.full_name }}</h4>
+  <p class="mb-0 mt-1" style="font-size: .82rem; color: var(--sams-muted);">
+    View user information and update system access settings.
+  </p>
+</div>
+
+<div class="row g-4">
+  <!-- Left column: Profile overview card -->
+  <div class="col-lg-4">
+    <div class="sams-card text-center mb-4">
+      <div class="sams-card-body py-4 px-3">
+        <!-- Initials Avatar -->
+        <div class="mx-auto mb-3" style="
+          width: 80px; height: 80px; border-radius: 50%;
+          background: linear-gradient(135deg, var(--sams-primary), var(--sams-accent));
+          display: flex; align-items: center; justify-content: center;
+          font-size: 1.8rem; font-weight: 800; color: white;
+          box-shadow: 0 6px 20px rgba(79,70,229,.25);">
+          {% if target_user.profile.avatar %}
+            <img src="{{ target_user.profile.avatar.url }}" alt="Avatar"
+              style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;"/>
+          {% else %}
+            {{ target_user.first_name|first|upper }}{{ target_user.last_name|first|upper }}
+          {% endif %}
+        </div>
+
+        <h5 class="mb-1 fw-700">{{ target_user.full_name }}</h5>
+        <p class="mb-3" style="font-size: .82rem; color: var(--sams-muted);">{{ target_user.email }}</p>
+
+        <!-- Role Badge -->
+        {% if target_user.role %}
+          <span class="role-badge role-{{ target_user.role.code|lower|cut:'_' }} mb-3 d-inline-block">
+            <i class="bi bi-shield-fill-check me-1"></i>{{ target_user.role.name }}
+          </span>
+        {% else %}
+          <span class="text-muted d-inline-block mb-3" style="font-size: .8rem;">No Assigned Role</span>
+        {% endif %}
+
+        <!-- Information rows -->
+        <div class="border-top pt-3 mt-2 text-start">
+          <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Status</span>
+            {% if target_user.is_active %}
+              <span class="fw-600 text-success"><i class="bi bi-check-circle-fill me-1"></i>Active</span>
+            {% else %}
+              <span class="fw-600 text-danger"><i class="bi bi-x-circle-fill me-1"></i>Inactive</span>
+            {% endif %}
+          </div>
+          <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Staff Access</span>
+            <span class="fw-600" style="color: var(--sams-text);">{{ target_user.is_staff|yesno:"Granted,None" }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 pb-2 border-bottom" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Date Joined</span>
+            <span class="fw-600" style="color: var(--sams-text);">{{ target_user.date_joined|date:"M d, Y" }}</span>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size: .8rem;">
+            <span style="color: var(--sams-muted);">Last Login</span>
+            <span class="fw-600" style="color: var(--sams-text);">
+              {% if target_user.last_login %}
+                {{ target_user.last_login|date:"M d, Y H:i" }}
+              {% else %}
+                Never logged in
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        {% if target_user != request.user %}
+          <!-- Active Toggle Action -->
+          <div class="border-top pt-3 mt-3">
+            <form method="post" action="{% url 'accounts:user_toggle_active' target_user.pk %}">
+              {% csrf_token %}
+              {% if target_user.is_active %}
+                <button type="submit" class="btn btn-sm w-100 border text-danger" style="
+                  border-radius: 8px; font-weight: 600; border-color: rgba(239,68,68,.3)!important;
+                  background: rgba(239,68,68,.05); transition: .2s;"
+                  onmouseover="this.style.background='rgba(239,68,68,.1)'"
+                  onmouseout="this.style.background='rgba(239,68,68,.05)'">
+                  <i class="bi bi-person-x-fill me-2"></i>Deactivate Account
+                </button>
+              {% else %}
+                <button type="submit" class="btn btn-sm w-100 border text-success" style="
+                  border-radius: 8px; font-weight: 600; border-color: rgba(16,185,129,.3)!important;
+                  background: rgba(16,185,129,.05); transition: .2s;"
+                  onmouseover="this.style.background='rgba(16,185,129,.1)'"
+                  onmouseout="this.style.background='rgba(16,185,129,.05)'">
+                  <i class="bi bi-person-check-fill me-2"></i>Reactivate Account
+                </button>
+              {% endif %}
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column: Role and details editor -->
+  <div class="col-lg-8">
+    <!-- Role change card -->
+    <div class="sams-card mb-4">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-shield-lock-fill me-2" style="color: var(--sams-primary);"></i>Security Role Assignment</span>
+      </div>
+      <div class="sams-card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          
+          {% if role_form.non_field_errors %}
+            <div class="alert alert-danger mb-3" style="border-radius: 8px; font-size: .85rem;">
+              {{ role_form.non_field_errors.0 }}
+            </div>
+          {% endif %}
+
+          <div class="mb-4">
+            <label for="{{ role_form.role.id_for_label }}" class="form-label fw-600" style="font-size: .82rem; color: var(--sams-text);">
+              Assign Role
+            </label>
+            <div class="input-group">
+              <span class="input-group-text bg-transparent border-end-0" style="border-radius: 8px 0 0 8px; color: var(--sams-muted);">
+                <i class="bi bi-shield-fill-check"></i>
+              </span>
+              {{ role_form.role }}
+            </div>
+            {% if role_form.role.errors %}
+              <div class="text-danger mt-1" style="font-size: .75rem;">
+                {{ role_form.role.errors.0 }}
+              </div>
+            {% endif %}
+            <div class="form-text mt-2" style="font-size: .75rem; color: var(--sams-muted);">
+              Updating this role changes the user's access rights across all modules. If the user is currently logged in, they must log back in for new permissions to take full effect.
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn px-4" style="
+              background: linear-gradient(135deg, var(--sams-primary), var(--sams-primary-dark));
+              border: none; color: white; font-weight: 600; border-radius: 10px;
+              box-shadow: 0 4px 12px rgba(79,70,229,.3); transition: .2s;"
+              onmouseover="this.style.transform='translateY(-1px)'"
+              onmouseout="this.style.transform='translateY(0)'">
+              Update Role
+            </button>
+            <a href="{% url 'accounts:user_management' %}" class="btn border" style="
+              border-radius: 10px; font-weight: 600; border-color: #dee2e6!important; color: var(--sams-text);">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Metadata & profile details -->
+    {% if target_user.profile.bio or target_user.profile.phone_number %}
+      <div class="sams-card">
+        <div class="sams-card-header">
+          <span class="sams-card-title"><i class="bi bi-card-text me-2" style="color: var(--sams-accent);"></i>Profile Details</span>
+        </div>
+        <div class="sams-card-body p-4">
+          {% if target_user.profile.phone_number %}
+            <div class="mb-3">
+              <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Phone Number</h6>
+              <p class="mb-0" style="font-size: .85rem; color: var(--sams-text);">{{ target_user.profile.phone_number }}</p>
+            </div>
+          {% endif %}
+
+          {% if target_user.profile.bio %}
+            <div>
+              <h6 class="fw-700 mb-1" style="font-size: .8rem; color: var(--sams-muted);">Bio / Notes</h6>
+              <p class="mb-0" style="font-size: .85rem; color: var(--sams-text); line-height: 1.5;">{{ target_user.profile.bio }}</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

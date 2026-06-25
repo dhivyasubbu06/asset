@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ ticket.ticket_number }} Details – SAMS{% endblock %}
+{% block page_title %}Ticket Audit Record{% endblock %}
+
+{% block content %}
+<!-- Back link and Actions Header -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <a href="{% url 'maintenance:list' %}" class="text-decoration-none text-dark hover-primary fw-600 d-inline-flex align-items-center" style="font-size: .83rem;">
+    <i class="bi bi-arrow-left me-1.5"></i> Back to Tickets
+  </a>
+  <div class="d-flex gap-2">
+    {% if ticket.status != 'Closed' %}
+      <a href="{% url 'maintenance:update' ticket.id %}" class="btn btn-light btn-sm border px-3 fw-600" style="border-radius: 8px; font-size: .82rem;">
+        <i class="bi bi-pencil me-1.5"></i>Edit Ticket
+      </a>
+    {% endif %}
+    {% if ticket.status == 'Open' or ticket.status == 'In Progress' %}
+      <form method="post" action="{% url 'maintenance:resolve' ticket.id %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success btn-sm px-3 fw-600" style="border-radius: 8px; font-size: .82rem;">
+          <i class="bi bi-check-circle me-1.5"></i>Resolve Ticket
+        </button>
+      </form>
+    {% endif %}
+    {% if ticket.status != 'Closed' %}
+      <form method="post" action="{% url 'maintenance:close' ticket.id %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-dark btn-sm px-3 fw-600" style="border-radius: 8px; font-size: .82rem;">
+          <i class="bi bi-x-circle me-1.5"></i>Close Ticket
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Side: Ticket audit details -->
+  <div class="col-lg-8">
+    <div class="sams-card mb-4">
+      <div class="sams-card-header d-flex justify-content-between align-items-center">
+        <span class="sams-card-title"><i class="bi bi-receipt me-2" style="color: var(--sams-primary);"></i>Ticket Info: {{ ticket.ticket_number }}</span>
+        <div>
+          {% if ticket.status == 'Open' %}
+            <span class="badge bg-warning text-dark px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Open</span>
+          {% elif ticket.status == 'In Progress' %}
+            <span class="badge bg-primary px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">In Progress</span>
+          {% elif ticket.status == 'Resolved' %}
+            <span class="badge bg-success px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Resolved</span>
+          {% else %}
+            <span class="badge bg-secondary px-3 py-1.5" style="border-radius: 6px; font-size: .75rem;">Closed</span>
+          {% endif %}
+        </div>
+      </div>
+      
+      <div class="p-4">
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <label class="text-muted mb-1" style="font-size: .72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Priority</label>
+            <div class="fw-700">
+              {% if ticket.priority == 'Critical' %}
+                <span class="text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Critical</span>
+              {% elif ticket.priority == 'High' %}
+                <span class="text-warning"><i class="bi bi-exclamation-circle-fill me-1"></i>High</span>
+              {% elif ticket.priority == 'Medium' %}
+                <span class="text-info"><i class="bi bi-dash-circle-fill me-1"></i>Medium</span>
+              {% else %}
+                <span class="text-muted"><i class="bi bi-info-circle-fill me-1"></i>Low</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted mb-1" style="font-size: .72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Raised Date</label>
+            <div class="fw-600" style="font-size: .9rem;">{{ ticket.created_at|date:"F d, Y H:i" }}</div>
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-12">
+            <label class="text-muted mb-1" style="font-size: .72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Issue Description</label>
+            <div class="p-3 bg-light rounded" style="font-size: .88rem; white-space: pre-wrap; border: 1px solid var(--sams-border); color: var(--sams-text); line-height: 1.5;">{{ ticket.issue_description }}</div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label class="text-muted mb-1" style="font-size: .72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Last Updated</label>
+            <div class="fw-500" style="font-size: .85rem; color: var(--sams-muted);">{{ ticket.updated_at|date:"F d, Y H:i" }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted mb-1" style="font-size: .72rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Resolved Date</label>
+            <div class="fw-600 text-success" style="font-size: .85rem;">
+              {% if ticket.resolved_at %}
+                {{ ticket.resolved_at|date:"F d, Y H:i" }}
+              {% else %}
+                <span class="text-muted" style="font-style: italic;">Unresolved</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side: Related entities (Asset & Technician) -->
+  <div class="col-lg-4">
+    <!-- Asset Profile Panel -->
+    <div class="sams-card mb-4">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-laptop me-2" style="color: var(--sams-primary);"></i>Target Asset</span>
+      </div>
+      <div class="p-4">
+        <div class="fw-700" style="font-size: 1.05rem;">
+          <a href="{% url 'assets:detail' ticket.asset.id %}" class="text-decoration-none text-dark hover-primary">
+            {{ ticket.asset.asset_name }}
+          </a>
+        </div>
+        <div class="mt-1" style="font-family: monospace; font-size: .75rem; color: var(--sams-muted);">
+          Code: {{ ticket.asset.asset_code }}
+        </div>
+        <hr class="my-3"/>
+        <div class="d-flex justify-content-between mb-2" style="font-size: .8rem;">
+          <span class="text-muted">Serial Number:</span>
+          <span class="fw-600">{{ ticket.asset.serial_number }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2" style="font-size: .8rem;">
+          <span class="text-muted">Category:</span>
+          <span class="fw-600">{{ ticket.asset.category.name }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2" style="font-size: .8rem;">
+          <span class="text-muted">Location:</span>
+          <span class="fw-600">{{ ticket.asset.location.name }}</span>
+        </div>
+        <div class="d-flex justify-content-between" style="font-size: .8rem;">
+          <span class="text-muted">Asset Status:</span>
+          <span class="fw-700 text-primary">{{ ticket.asset.status }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assigned Technician Panel -->
+    <div class="sams-card">
+      <div class="sams-card-header">
+        <span class="sams-card-title"><i class="bi bi-person me-2" style="color: var(--sams-primary);"></i>Assigned Technician</span>
+      </div>
+      <div class="p-4">
+        {% if ticket.technician %}
+          <div class="d-flex align-items-center gap-3">
+            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-700" style="width: 42px; height: 42px; font-size: 1.1rem;">
+              {{ ticket.technician.first_name|first|upper }}
+            </div>
+            <div>
+              <div class="fw-700" style="font-size: .9rem;">{{ ticket.technician.first_name }} {{ ticket.technician.last_name }}</div>
+              <div style="font-size: .75rem; color: var(--sams-muted);">{{ ticket.technician.email }}</div>
+            </div>
+          </div>
+        {% else %}
+          <div class="text-center py-3">
+            <i class="bi bi-person-dash text-muted" style="font-size: 2rem; opacity: .4; display: block; margin-bottom: .5rem;"></i>
+            <span class="text-muted" style="font-style: italic; font-size: .82rem;">No technician assigned.</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Asset Inventory Report — SAMS{% endblock %}
+{% block page_title %}Asset Inventory Report{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-0"><i class="bi bi-box-seam-fill me-2" style="color:#4f46e5;"></i>{{ report_title }}</h1>
+      <p class="text-muted small mb-0">{{ total }} record{{ total|pluralize }} found</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="?{{ request.GET.urlencode }}&format=pdf" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+      </a>
+      <a href="?{{ request.GET.urlencode }}&format=excel" class="btn btn-sm btn-outline-success">
+        <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+      </a>
+      <a href="{% url 'reports:hub' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="sams-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          <option value="Available" {% if filters.status == 'Available' %}selected{% endif %}>Available</option>
+          <option value="Assigned" {% if filters.status == 'Assigned' %}selected{% endif %}>Assigned</option>
+          <option value="Maintenance" {% if filters.status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+          <option value="Lost" {% if filters.status == 'Lost' %}selected{% endif %}>Lost</option>
+          <option value="Retired" {% if filters.status == 'Retired' %}selected{% endif %}>Retired</option>
+          <option value="Disposed" {% if filters.status == 'Disposed' %}selected{% endif %}>Disposed</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if filters.category == cat.id|stringformat:'s' %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Location</label>
+        <select name="location" class="form-select form-select-sm">
+          <option value="">All Locations</option>
+          {% for loc in locations %}
+          <option value="{{ loc.id }}" {% if filters.location == loc.id|stringformat:'s' %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary-sams w-100">
+          <i class="bi bi-funnel me-1"></i> Apply
+        </button>
+        <a href="{% url 'reports:asset_inventory' %}" class="btn btn-sm btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Table -->
+  <div class="sams-card">
+    <div class="table-responsive">
+      <table class="sams-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Code</th>
+            <th>Asset Name</th>
+            <th>Category</th>
+            <th>Brand / Model</th>
+            <th>Serial No.</th>
+            <th>Status</th>
+            <th>Location</th>
+            <th>Purchase Date</th>
+            <th>Cost (₹)</th>
+            <th>Value (₹)</th>
+            <th>Health</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in assets %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td><span class="fw-semibold" style="color:var(--sams-primary);">{{ a.asset_code }}</span></td>
+            <td>
+              <a href="{% url 'assets:detail' a.pk %}" class="text-decoration-none fw-semibold">{{ a.asset_name }}</a>
+            </td>
+            <td>{{ a.category.name }}</td>
+            <td class="text-muted small">{{ a.brand }} / {{ a.model }}</td>
+            <td class="text-muted small font-monospace">{{ a.serial_number }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if a.status == 'Available' %}bg-success-subtle text-success
+                {% elif a.status == 'Assigned' %}bg-primary-subtle text-primary
+                {% elif a.status == 'Maintenance' %}bg-warning-subtle text-warning
+                {% else %}bg-secondary-subtle text-secondary{% endif %}">
+                {{ a.status }}
+              </span>
+            </td>
+            <td class="small">{{ a.location.name|default:"—" }}</td>
+            <td class="small">{{ a.purchase_date }}</td>
+            <td class="small fw-semibold">{{ a.purchase_cost|floatformat:0 }}</td>
+            <td class="small">{{ a.current_value|floatformat:0|default:"—" }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if a.health_score >= 80 %}bg-success-subtle text-success
+                {% elif a.health_score >= 60 %}bg-primary-subtle text-primary
+                {% elif a.health_score >= 40 %}bg-warning-subtle text-warning
+                {% else %}bg-danger-subtle text-danger{% endif %}">
+                {{ a.health_score }}
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="12" class="text-center text-muted py-4">No assets match the current filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
